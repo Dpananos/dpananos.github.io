@@ -1,0 +1,94 @@
+---
+title: Post-Hoc Power is a 1-to-1 Transformation of the p Value.
+date: 2026-12-01
+code-fold: false
+echo: false
+fig-cap-location: top
+categories: []
+number-sections: false
+draft: false
+cache: false
+---
+
+::: {.callout-warning}
+## TL;DR
+
+Post-hoc power is a 1:1 transformation of the p value.  The smaller the p value, the larger your post-hoc power will be.
+
+Studies that did not produce statistically significant results may or may not have been adequately powered. For the two-sided $z$-test considered here, a non-statistically significant result corresponds to post-hoc power of approximately 50\% or less.
+
+Don't use post-hoc power.
+:::
+
+
+## Deriving the 1-to-1 Relationship
+
+A neat-little-fact about post hoc power is that it is a 1-to-1 transformation of the p value (see [Hoenig and Heisey, 2001](https://doi.org/10.1198/000313001300339897), and [Althouse, 2021](https://doi.org/10.1016/j.jss.2019.10.049)). I derive that relationship below.
+
+For a two-sided $z$-test, let $\delta = |\Delta|\sqrt{n}/\sigma$ be the standardized magnitude of a specified effect. Under this effect, the test statistic has a normal distribution with mean $\delta$ and standard deviation 1. The power is the probability of rejecting in either tail:
+
+$$
+1-\beta = 1 - \Phi(z_{1-\alpha/2} - \delta) + \Phi(-z_{1-\alpha/2} - \delta).
+$$
+
+For a nonzero effect, the second term is the probability of rejection in the direction opposite to the effect. Omitting it gives the common approximation $1-\Phi(z_{1-\alpha/2}-\delta)$. When $\sigma$ is estimated using $s$, this normal calculation is an approximation.
+
+Post-hoc power plugs the observed effect $\widehat{\Delta}$ into the power formula. The resulting standardized effect is the magnitude of the observed test statistic, $|z| = |\widehat{\Delta}|\sqrt{n}/s$. The two-sided $p$-value gives
+
+$$
+p = 2(1-\Phi(|z|))
+\quad\Longleftrightarrow\quad
+|z| = \Phi^{-1}\left(1-\frac{p}{2}\right).
+$$
+
+Thus, post-hoc power is
+
+$$
+1-\widehat{\beta} = 1 - \Phi\left(z_{1-\alpha/2}-\Phi^{-1}\left(1-\frac{p}{2}\right)\right)
++ \Phi\left(-z_{1-\alpha/2}-\Phi^{-1}\left(1-\frac{p}{2}\right)\right).
+$$
+
+For a fixed significance level, this is a one-to-one transformation of the $p$-value: it adds no information about the effect or its uncertainty.
+
+
+```{r}
+p <- seq(0.001, 1.0, 0.001)
+a <- 0.05
+za <- qnorm(1 - a / 2)
+z <- qnorm(1 - p / 2)
+
+power <- pnorm(za - z, lower.tail = FALSE) + pnorm(-za - z)
+power_at_alpha <- pnorm(0, lower.tail = FALSE) + pnorm(-2 * za)
+p_at_80_power <- uniroot(function(p) {
+  z <- qnorm(1 - p / 2)
+  pnorm(za - z, lower.tail = FALSE) + pnorm(-za - z) - 0.8
+}, interval = range(p))$root
+
+plot(p, power, type = "l",
+     xlab = "p-value", ylab = "Post-hoc Power",
+     log = "x", ylim = c(0, 1), xaxs = "i", yaxs = "i", yaxt = "n")
+axis(2, at = seq(0, 1, 0.25), las = 1)
+segments(a, 0, a, power_at_alpha, lty = "dotted")
+segments(min(p), power_at_alpha, a, power_at_alpha, lty = "dotted")
+segments(p_at_80_power, 0, p_at_80_power, 0.8, lty = "dotted")
+segments(min(p), 0.8, p_at_80_power, 0.8, lty = "dotted")
+```
+
+
+When the probability of rejection in the opposite tail is small, we can use the approximation
+
+$$
+1-\widehat{\beta} \approx 1 - \Phi\left(z_{1-\alpha/2}-\Phi^{-1}\left(1-\frac{p}{2}\right)\right) \>.
+$$
+
+When $p>\alpha$, this approximation is less than $1-\Phi(0)=0.5$, or 50%. Exact two-sided post-hoc power includes the opposite tail and can be slightly above 50% when $p$ is just above $\alpha$.
+
+Remember, your estimate is not the estimand; it is corrupted by noise.  Power assumes the truth is known and proceeds to account for the noise in the estimation process. Therefore, post-hoc power as a concept makes no sense; it assumes the estimate is the truth, which we know is not the case.
+
+For more on post hoc power, see references below.
+
+## References
+
+Hoenig, J. M., and Heisey, D. M. (2001). The abuse of power: The pervasive fallacy of power calculations for data analysis. [The American Statistician](https://doi.org/10.1198/000313001300339897), 55(1), 19–24.
+
+Althouse, A. D. (2021). Post hoc power: Not empowering, just misleading. [Journal of Surgical Research](https://doi.org/10.1016/j.jss.2019.10.049), 259, A3–A6.
