@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Demetri Pananos">
-<meta name="dcterms.date" content="2026-12-01">
+<meta name="dcterms.date" content="2026-12-04">
 
 <title>Advent of Code Day 4 Solution – Demetri Pananos Ph.D</title>
 <style>
@@ -227,7 +227,7 @@ window.Quarto = {
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 1, 2026</p>
+        <p class="date">December 4, 2026</p>
       </div>
     </div>
     
@@ -266,63 +266,63 @@ window.Quarto = {
 <li><p>Let’s check <span class="math inline">\(p=2\)</span>. If the sequence <code>rgbrgbrgb</code> had period <span class="math inline">\(p=2\)</span> then this would mean that <span class="math inline">\(t_i = t_{i+2}\)</span>. Clearly, this is not the case – the first instruction in the sequence is <code>r</code> and the third is <code>b</code>.</p></li>
 <li><p>Let’s check <span class="math inline">\(p=3\)</span>. If the sequence <code>rgbrgbrgb</code> had period <span class="math inline">\(p=3\)</span> then this would mean that <span class="math inline">\(t_i = t_{i+3}\)</span>. Clearly, this <strong>is</strong> the case – the first instruction in the sequence is <code>r</code> and the fourth is <code>r</code>. The second instruction is <code>g</code> and the fifth instruction is also <code>g</code>. The third instruction is <code>b</code> and the sixth instruction is also <code>b</code>.</p></li>
 </ul>
-<div id="06574f59" class="cell" data-execution_count="1">
+<div id="e1d3b096" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display" data-execution_count="1">
 <style type="text/css">
 </style>
 
-<table id="T_11b89" class="caption-top table table-sm table-striped small">
+<table id="T_df65f" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_11b89_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">i</th>
-<th id="T_11b89_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">i+3</th>
-<th id="T_11b89_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">s_i</th>
-<th id="T_11b89_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">s_(i+3)</th>
-<th id="T_11b89_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Equal?</th>
+<th id="T_df65f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">i</th>
+<th id="T_df65f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">i+3</th>
+<th id="T_df65f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">s_i</th>
+<th id="T_df65f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">s_(i+3)</th>
+<th id="T_df65f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Equal?</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_11b89_row0_col0" class="data row0 col0">0</td>
-<td id="T_11b89_row0_col1" class="data row0 col1">3</td>
-<td id="T_11b89_row0_col2" class="data row0 col2">r</td>
-<td id="T_11b89_row0_col3" class="data row0 col3">r</td>
-<td id="T_11b89_row0_col4" class="data row0 col4">Yes</td>
+<td id="T_df65f_row0_col0" class="data row0 col0">0</td>
+<td id="T_df65f_row0_col1" class="data row0 col1">3</td>
+<td id="T_df65f_row0_col2" class="data row0 col2">r</td>
+<td id="T_df65f_row0_col3" class="data row0 col3">r</td>
+<td id="T_df65f_row0_col4" class="data row0 col4">Yes</td>
 </tr>
 <tr class="even">
-<td id="T_11b89_row1_col0" class="data row1 col0">1</td>
-<td id="T_11b89_row1_col1" class="data row1 col1">4</td>
-<td id="T_11b89_row1_col2" class="data row1 col2">g</td>
-<td id="T_11b89_row1_col3" class="data row1 col3">g</td>
-<td id="T_11b89_row1_col4" class="data row1 col4">Yes</td>
+<td id="T_df65f_row1_col0" class="data row1 col0">1</td>
+<td id="T_df65f_row1_col1" class="data row1 col1">4</td>
+<td id="T_df65f_row1_col2" class="data row1 col2">g</td>
+<td id="T_df65f_row1_col3" class="data row1 col3">g</td>
+<td id="T_df65f_row1_col4" class="data row1 col4">Yes</td>
 </tr>
 <tr class="odd">
-<td id="T_11b89_row2_col0" class="data row2 col0">2</td>
-<td id="T_11b89_row2_col1" class="data row2 col1">5</td>
-<td id="T_11b89_row2_col2" class="data row2 col2">b</td>
-<td id="T_11b89_row2_col3" class="data row2 col3">b</td>
-<td id="T_11b89_row2_col4" class="data row2 col4">Yes</td>
+<td id="T_df65f_row2_col0" class="data row2 col0">2</td>
+<td id="T_df65f_row2_col1" class="data row2 col1">5</td>
+<td id="T_df65f_row2_col2" class="data row2 col2">b</td>
+<td id="T_df65f_row2_col3" class="data row2 col3">b</td>
+<td id="T_df65f_row2_col4" class="data row2 col4">Yes</td>
 </tr>
 <tr class="even">
-<td id="T_11b89_row3_col0" class="data row3 col0">3</td>
-<td id="T_11b89_row3_col1" class="data row3 col1">6</td>
-<td id="T_11b89_row3_col2" class="data row3 col2">r</td>
-<td id="T_11b89_row3_col3" class="data row3 col3">r</td>
-<td id="T_11b89_row3_col4" class="data row3 col4">Yes</td>
+<td id="T_df65f_row3_col0" class="data row3 col0">3</td>
+<td id="T_df65f_row3_col1" class="data row3 col1">6</td>
+<td id="T_df65f_row3_col2" class="data row3 col2">r</td>
+<td id="T_df65f_row3_col3" class="data row3 col3">r</td>
+<td id="T_df65f_row3_col4" class="data row3 col4">Yes</td>
 </tr>
 <tr class="odd">
-<td id="T_11b89_row4_col0" class="data row4 col0">4</td>
-<td id="T_11b89_row4_col1" class="data row4 col1">7</td>
-<td id="T_11b89_row4_col2" class="data row4 col2">g</td>
-<td id="T_11b89_row4_col3" class="data row4 col3">g</td>
-<td id="T_11b89_row4_col4" class="data row4 col4">Yes</td>
+<td id="T_df65f_row4_col0" class="data row4 col0">4</td>
+<td id="T_df65f_row4_col1" class="data row4 col1">7</td>
+<td id="T_df65f_row4_col2" class="data row4 col2">g</td>
+<td id="T_df65f_row4_col3" class="data row4 col3">g</td>
+<td id="T_df65f_row4_col4" class="data row4 col4">Yes</td>
 </tr>
 <tr class="even">
-<td id="T_11b89_row5_col0" class="data row5 col0">5</td>
-<td id="T_11b89_row5_col1" class="data row5 col1">8</td>
-<td id="T_11b89_row5_col2" class="data row5 col2">b</td>
-<td id="T_11b89_row5_col3" class="data row5 col3">b</td>
-<td id="T_11b89_row5_col4" class="data row5 col4">Yes</td>
+<td id="T_df65f_row5_col0" class="data row5 col0">5</td>
+<td id="T_df65f_row5_col1" class="data row5 col1">8</td>
+<td id="T_df65f_row5_col2" class="data row5 col2">b</td>
+<td id="T_df65f_row5_col3" class="data row5 col3">b</td>
+<td id="T_df65f_row5_col4" class="data row5 col4">Yes</td>
 </tr>
 </tbody>
 </table>
@@ -332,7 +332,7 @@ window.Quarto = {
 <p><span class="math display">\[ s_{i} = s_{i+p} \quad \forall i \&gt;, \]</span> or, in terms of the finite set of instructions</p>
 <p><span class="math display">\[ s_{i} = t_{(i \bmod p)} \&gt;. \]</span></p>
 <p>Yet another way to phrase this is in terms of remainders modulo <span class="math inline">\(p\)</span>. If the sequence is <span class="math inline">\(p\)</span>-periodic, then <span class="math inline">\(i\)</span> and <span class="math inline">\(i+p\)</span> will both have the same remainder modulo <span class="math inline">\(p\)</span> (since <span class="math inline">\(p \bmod p=0\)</span>). Therefore, we can collect instructions in the sequence for which the indices share a remainder and determine if they are all the same. If they are, then the sequence is <span class="math inline">\(p\)</span>-periodic. Below, I do this in code.</p>
-<div id="d487c76e" class="cell" data-execution_count="2">
+<div id="66e4a0ac" class="cell" data-execution_count="2">
 <section id="p-1" class="level4 cell-output cell-output-display cell-output-markdown">
 <h4 class="anchored" data-anchor-id="p-1">p = 1</h4>
 </section>
@@ -340,19 +340,19 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_b76f6" class="caption-top table table-sm table-striped small">
+<table id="T_8c3eb" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_b76f6_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_b76f6_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_b76f6_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_8c3eb_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_8c3eb_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_8c3eb_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_b76f6_row0_col0" class="data row0 col0">0</td>
-<td id="T_b76f6_row0_col1" class="data row0 col1">['r', 'g', 'b', 'r', 'g', 'b', 'r', 'g', 'b']</td>
-<td id="T_b76f6_row0_col2" class="data row0 col2">False</td>
+<td id="T_8c3eb_row0_col0" class="data row0 col0">0</td>
+<td id="T_8c3eb_row0_col1" class="data row0 col1">['r', 'g', 'b', 'r', 'g', 'b', 'r', 'g', 'b']</td>
+<td id="T_8c3eb_row0_col2" class="data row0 col2">False</td>
 </tr>
 </tbody>
 </table>
@@ -364,24 +364,24 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_11cb8" class="caption-top table table-sm table-striped small">
+<table id="T_cf646" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_11cb8_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_11cb8_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_11cb8_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_cf646_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_cf646_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_cf646_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_11cb8_row0_col0" class="data row0 col0">0</td>
-<td id="T_11cb8_row0_col1" class="data row0 col1">['r', 'b', 'g', 'r', 'b']</td>
-<td id="T_11cb8_row0_col2" class="data row0 col2">False</td>
+<td id="T_cf646_row0_col0" class="data row0 col0">0</td>
+<td id="T_cf646_row0_col1" class="data row0 col1">['r', 'b', 'g', 'r', 'b']</td>
+<td id="T_cf646_row0_col2" class="data row0 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_11cb8_row1_col0" class="data row1 col0">1</td>
-<td id="T_11cb8_row1_col1" class="data row1 col1">['g', 'r', 'b', 'g']</td>
-<td id="T_11cb8_row1_col2" class="data row1 col2">False</td>
+<td id="T_cf646_row1_col0" class="data row1 col0">1</td>
+<td id="T_cf646_row1_col1" class="data row1 col1">['g', 'r', 'b', 'g']</td>
+<td id="T_cf646_row1_col2" class="data row1 col2">False</td>
 </tr>
 </tbody>
 </table>
@@ -393,36 +393,36 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_cc202" class="caption-top table table-sm table-striped small">
+<table id="T_969ff" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_cc202_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_cc202_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_cc202_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_969ff_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_969ff_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_969ff_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_cc202_row0_col0" class="data row0 col0">0</td>
-<td id="T_cc202_row0_col1" class="data row0 col1">['r', 'r', 'r']</td>
-<td id="T_cc202_row0_col2" class="data row0 col2">True</td>
+<td id="T_969ff_row0_col0" class="data row0 col0">0</td>
+<td id="T_969ff_row0_col1" class="data row0 col1">['r', 'r', 'r']</td>
+<td id="T_969ff_row0_col2" class="data row0 col2">True</td>
 </tr>
 <tr class="even">
-<td id="T_cc202_row1_col0" class="data row1 col0">1</td>
-<td id="T_cc202_row1_col1" class="data row1 col1">['g', 'g', 'g']</td>
-<td id="T_cc202_row1_col2" class="data row1 col2">True</td>
+<td id="T_969ff_row1_col0" class="data row1 col0">1</td>
+<td id="T_969ff_row1_col1" class="data row1 col1">['g', 'g', 'g']</td>
+<td id="T_969ff_row1_col2" class="data row1 col2">True</td>
 </tr>
 <tr class="odd">
-<td id="T_cc202_row2_col0" class="data row2 col0">2</td>
-<td id="T_cc202_row2_col1" class="data row2 col1">['b', 'b', 'b']</td>
-<td id="T_cc202_row2_col2" class="data row2 col2">True</td>
+<td id="T_969ff_row2_col0" class="data row2 col0">2</td>
+<td id="T_969ff_row2_col1" class="data row2 col1">['b', 'b', 'b']</td>
+<td id="T_969ff_row2_col2" class="data row2 col2">True</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <p>The day 4 problem does not ask us to determine if a sequence is <span class="math inline">\(p\)</span>-periodic, but understanding how to do this will be important. Let’s jump to another example from the question, the sequence <code>o??v???y</code>. Remember that the <code>?</code> are essentially a degree of freedom – we can choose them to be anything we want. The question claims that a sequence of period 5 could generate this sequence, so let’s print out similar tables to the above in order to verify this, ranging from period 1 to 5. They are shown below.</p>
-<div id="121de928" class="cell" data-execution_count="3">
+<div id="85a3ff4a" class="cell" data-execution_count="3">
 <section id="p-1-1" class="level4 cell-output cell-output-display cell-output-markdown">
 <h4 class="anchored" data-anchor-id="p-1-1">p = 1</h4>
 </section>
@@ -430,19 +430,19 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_4f899" class="caption-top table table-sm table-striped small">
+<table id="T_ac9eb" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_4f899_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_4f899_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_4f899_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_ac9eb_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_ac9eb_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_ac9eb_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_4f899_row0_col0" class="data row0 col0">0</td>
-<td id="T_4f899_row0_col1" class="data row0 col1">['o', '?', '?', 'v', '?', '?', '?', 'y']</td>
-<td id="T_4f899_row0_col2" class="data row0 col2">False</td>
+<td id="T_ac9eb_row0_col0" class="data row0 col0">0</td>
+<td id="T_ac9eb_row0_col1" class="data row0 col1">['o', '?', '?', 'v', '?', '?', '?', 'y']</td>
+<td id="T_ac9eb_row0_col2" class="data row0 col2">False</td>
 </tr>
 </tbody>
 </table>
@@ -454,24 +454,24 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_7ee2b" class="caption-top table table-sm table-striped small">
+<table id="T_08e1a" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_7ee2b_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_7ee2b_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_7ee2b_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_08e1a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_08e1a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_08e1a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_7ee2b_row0_col0" class="data row0 col0">0</td>
-<td id="T_7ee2b_row0_col1" class="data row0 col1">['o', '?', '?', '?']</td>
-<td id="T_7ee2b_row0_col2" class="data row0 col2">False</td>
+<td id="T_08e1a_row0_col0" class="data row0 col0">0</td>
+<td id="T_08e1a_row0_col1" class="data row0 col1">['o', '?', '?', '?']</td>
+<td id="T_08e1a_row0_col2" class="data row0 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_7ee2b_row1_col0" class="data row1 col0">1</td>
-<td id="T_7ee2b_row1_col1" class="data row1 col1">['?', 'v', '?', 'y']</td>
-<td id="T_7ee2b_row1_col2" class="data row1 col2">False</td>
+<td id="T_08e1a_row1_col0" class="data row1 col0">1</td>
+<td id="T_08e1a_row1_col1" class="data row1 col1">['?', 'v', '?', 'y']</td>
+<td id="T_08e1a_row1_col2" class="data row1 col2">False</td>
 </tr>
 </tbody>
 </table>
@@ -483,29 +483,29 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_2e8c5" class="caption-top table table-sm table-striped small">
+<table id="T_7e3a7" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_2e8c5_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_2e8c5_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_2e8c5_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_7e3a7_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_7e3a7_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_7e3a7_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_2e8c5_row0_col0" class="data row0 col0">0</td>
-<td id="T_2e8c5_row0_col1" class="data row0 col1">['o', 'v', '?']</td>
-<td id="T_2e8c5_row0_col2" class="data row0 col2">False</td>
+<td id="T_7e3a7_row0_col0" class="data row0 col0">0</td>
+<td id="T_7e3a7_row0_col1" class="data row0 col1">['o', 'v', '?']</td>
+<td id="T_7e3a7_row0_col2" class="data row0 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_2e8c5_row1_col0" class="data row1 col0">1</td>
-<td id="T_2e8c5_row1_col1" class="data row1 col1">['?', '?', 'y']</td>
-<td id="T_2e8c5_row1_col2" class="data row1 col2">False</td>
+<td id="T_7e3a7_row1_col0" class="data row1 col0">1</td>
+<td id="T_7e3a7_row1_col1" class="data row1 col1">['?', '?', 'y']</td>
+<td id="T_7e3a7_row1_col2" class="data row1 col2">False</td>
 </tr>
 <tr class="odd">
-<td id="T_2e8c5_row2_col0" class="data row2 col0">2</td>
-<td id="T_2e8c5_row2_col1" class="data row2 col1">['?', '?']</td>
-<td id="T_2e8c5_row2_col2" class="data row2 col2">True</td>
+<td id="T_7e3a7_row2_col0" class="data row2 col0">2</td>
+<td id="T_7e3a7_row2_col1" class="data row2 col1">['?', '?']</td>
+<td id="T_7e3a7_row2_col2" class="data row2 col2">True</td>
 </tr>
 </tbody>
 </table>
@@ -517,34 +517,34 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_6250d" class="caption-top table table-sm table-striped small">
+<table id="T_a3c4c" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_6250d_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_6250d_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_6250d_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_a3c4c_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_a3c4c_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_a3c4c_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_6250d_row0_col0" class="data row0 col0">0</td>
-<td id="T_6250d_row0_col1" class="data row0 col1">['o', '?']</td>
-<td id="T_6250d_row0_col2" class="data row0 col2">False</td>
+<td id="T_a3c4c_row0_col0" class="data row0 col0">0</td>
+<td id="T_a3c4c_row0_col1" class="data row0 col1">['o', '?']</td>
+<td id="T_a3c4c_row0_col2" class="data row0 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_6250d_row1_col0" class="data row1 col0">1</td>
-<td id="T_6250d_row1_col1" class="data row1 col1">['?', '?']</td>
-<td id="T_6250d_row1_col2" class="data row1 col2">True</td>
+<td id="T_a3c4c_row1_col0" class="data row1 col0">1</td>
+<td id="T_a3c4c_row1_col1" class="data row1 col1">['?', '?']</td>
+<td id="T_a3c4c_row1_col2" class="data row1 col2">True</td>
 </tr>
 <tr class="odd">
-<td id="T_6250d_row2_col0" class="data row2 col0">2</td>
-<td id="T_6250d_row2_col1" class="data row2 col1">['?', '?']</td>
-<td id="T_6250d_row2_col2" class="data row2 col2">True</td>
+<td id="T_a3c4c_row2_col0" class="data row2 col0">2</td>
+<td id="T_a3c4c_row2_col1" class="data row2 col1">['?', '?']</td>
+<td id="T_a3c4c_row2_col2" class="data row2 col2">True</td>
 </tr>
 <tr class="even">
-<td id="T_6250d_row3_col0" class="data row3 col0">3</td>
-<td id="T_6250d_row3_col1" class="data row3 col1">['v', 'y']</td>
-<td id="T_6250d_row3_col2" class="data row3 col2">False</td>
+<td id="T_a3c4c_row3_col0" class="data row3 col0">3</td>
+<td id="T_a3c4c_row3_col1" class="data row3 col1">['v', 'y']</td>
+<td id="T_a3c4c_row3_col2" class="data row3 col2">False</td>
 </tr>
 </tbody>
 </table>
@@ -556,39 +556,39 @@ window.Quarto = {
 <style type="text/css">
 </style>
 
-<table id="T_5cedd" class="caption-top table table-sm table-striped small">
+<table id="T_8d89a" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_5cedd_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
-<th id="T_5cedd_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
-<th id="T_5cedd_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
+<th id="T_8d89a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">remainder</th>
+<th id="T_8d89a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">s</th>
+<th id="T_8d89a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">all_same</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_5cedd_row0_col0" class="data row0 col0">0</td>
-<td id="T_5cedd_row0_col1" class="data row0 col1">['o', '?']</td>
-<td id="T_5cedd_row0_col2" class="data row0 col2">False</td>
+<td id="T_8d89a_row0_col0" class="data row0 col0">0</td>
+<td id="T_8d89a_row0_col1" class="data row0 col1">['o', '?']</td>
+<td id="T_8d89a_row0_col2" class="data row0 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_5cedd_row1_col0" class="data row1 col0">1</td>
-<td id="T_5cedd_row1_col1" class="data row1 col1">['?', '?']</td>
-<td id="T_5cedd_row1_col2" class="data row1 col2">True</td>
+<td id="T_8d89a_row1_col0" class="data row1 col0">1</td>
+<td id="T_8d89a_row1_col1" class="data row1 col1">['?', '?']</td>
+<td id="T_8d89a_row1_col2" class="data row1 col2">True</td>
 </tr>
 <tr class="odd">
-<td id="T_5cedd_row2_col0" class="data row2 col0">2</td>
-<td id="T_5cedd_row2_col1" class="data row2 col1">['?', 'y']</td>
-<td id="T_5cedd_row2_col2" class="data row2 col2">False</td>
+<td id="T_8d89a_row2_col0" class="data row2 col0">2</td>
+<td id="T_8d89a_row2_col1" class="data row2 col1">['?', 'y']</td>
+<td id="T_8d89a_row2_col2" class="data row2 col2">False</td>
 </tr>
 <tr class="even">
-<td id="T_5cedd_row3_col0" class="data row3 col0">3</td>
-<td id="T_5cedd_row3_col1" class="data row3 col1">['v']</td>
-<td id="T_5cedd_row3_col2" class="data row3 col2">True</td>
+<td id="T_8d89a_row3_col0" class="data row3 col0">3</td>
+<td id="T_8d89a_row3_col1" class="data row3 col1">['v']</td>
+<td id="T_8d89a_row3_col2" class="data row3 col2">True</td>
 </tr>
 <tr class="odd">
-<td id="T_5cedd_row4_col0" class="data row4 col0">4</td>
-<td id="T_5cedd_row4_col1" class="data row4 col1">['?']</td>
-<td id="T_5cedd_row4_col2" class="data row4 col2">True</td>
+<td id="T_8d89a_row4_col0" class="data row4 col0">4</td>
+<td id="T_8d89a_row4_col1" class="data row4 col1">['?']</td>
+<td id="T_8d89a_row4_col2" class="data row4 col2">True</td>
 </tr>
 </tbody>
 </table>
@@ -607,7 +607,7 @@ for barcode in barcodes:
             break
     sum += p</code></pre>
 <p>Here is the solution translated into Python:</p>
-<div id="7df67705" class="cell" data-execution_count="4">
+<div id="8323550e" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>examples <span class="op">=</span> {</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rgbrgbrgbr"</span>: <span class="dv">3</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"?rv"</span>: <span class="dv">2</span>,</span>
@@ -665,7 +665,7 @@ total: 16</code></pre>
 </ul>
 <p>In those loops, we compute the remainder for each known instruction modulo <span class="math inline">\(p\)</span> and then group those instructions with the same remainder. There is an easier way to do this using slicing in Python.</p>
 <p>Consider again the barcode <code>rgbrgbrgb</code>. To obtain all instructions with the same remainder modulo <span class="math inline">\(p\)</span>, I just need to do a slice like the following</p>
-<div id="4e0e61b5" class="cell" data-execution_count="5">
+<div id="b4b7bfd3" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="st">'rgbrgbrgb'</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">3</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -678,7 +678,7 @@ bbb</code></pre>
 </div>
 </div>
 <p>Note that for <span class="math inline">\(p=3\)</span>, all instructions with the same remainder are homogeneous (as is expected). How do we tersely check if this is the case in Python? Use <code>len</code> and <code>set</code>!</p>
-<div id="9f81967b" class="cell" data-execution_count="6">
+<div id="30d9faa1" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="st">'rgbrgbrgb'</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">3</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -693,7 +693,7 @@ True</code></pre>
 </div>
 </div>
 <p>All that is left to do is to loop over the periods and return the smallest period</p>
-<div id="7d70b9a7" class="cell" data-execution_count="7">
+<div id="8b7b4b7a" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="st">'rgbrgbrgb'</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(s) <span class="op">+</span> <span class="dv">1</span>):</span>
@@ -711,7 +711,7 @@ True</code></pre>
 </div>
 </div>
 <p>Again, this is not what the question asks for, but is useful nonetheless. To account for the <code>?</code>, we can just remove those from the set since we can choose them to be whatever we need them to be.</p>
-<div id="64892059" class="cell" data-execution_count="8">
+<div id="e1824cbd" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>examples <span class="op">=</span> {</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rgbrgbrgbr"</span>: <span class="dv">3</span>,</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"?rv"</span>: <span class="dv">2</span>,</span>
@@ -751,7 +751,7 @@ o??v???y     expected=5 got=5 OK
 <section id="an-even-terser-solution" class="level2">
 <h2 class="anchored" data-anchor-id="an-even-terser-solution">An Even Terser Solution</h2>
 <p>I like code golf, and Python allows for some very terse solutions to Advent of Code using generators. Here is as terse as it can be made (according to Claude):</p>
-<div id="c7840085" class="cell" data-execution_count="9">
+<div id="72a600ca" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>examples <span class="op">=</span> {</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rgbrgbrgbr"</span>: <span class="dv">3</span>,</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"?rv"</span>: <span class="dv">2</span>,</span>
