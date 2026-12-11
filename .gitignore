@@ -5,3 +5,5 @@
 data/
 .venv/
 **/*.quarto_ipynb
+uv.lock
+pyproject.toml
