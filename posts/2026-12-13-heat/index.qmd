@@ -1,5 +1,5 @@
 ---
-title: "heat"
+title: "A Review of the Heat Equation"
 date: 2026-12-13
 code-fold: false
 echo: false
