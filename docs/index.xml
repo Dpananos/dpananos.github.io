@@ -10,7 +10,1570 @@
 <atom:link href="https://dpananos.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.9.38</generator>
-<lastBuildDate>Fri, 04 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 13 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>heat</title>
+  <dc:creator>Demetri Pananos</dc:creator>
+  <link>https://dpananos.github.io/posts/2026-12-13-heat/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="newtons-law-of-cooling" class="level2">
+<h2 class="anchored" data-anchor-id="newtons-law-of-cooling">Newton’s Law of Cooling</h2>
+<p>TJ,</p>
+<p><a href="https://bsky.app/profile/tjmahr.com/post/3n4iucnmltc24">Non-linear regression is a perfectly acceptable way to model that data</a>. That said, we have prior information in the form of <em>physics</em> that we can leverage to get an idea of what the conditional expectation should look like.</p>
+<p>Newton’s law of cooling states that the instantaneous rate of change in temperature is proportional to the difference in temperature between an object and its environment. As an ordinary differential equation (ODE)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7BdT(t)%7D%7Bdt%7D%20=%20k(T_e-T)%20%5C%3E,%20%5Cquad%20T(0)%20=%20T_0%20"></p>
+<p>This ODE should make sense; if the current temperature, <img src="https://latex.codecogs.com/png.latex?T">, is lower than the environment’s temperature, <img src="https://latex.codecogs.com/png.latex?T_e">, then <img src="https://latex.codecogs.com/png.latex?dT/dt%3E0"> and the temperature will increase (a similar argument can be made for cooling when <img src="https://latex.codecogs.com/png.latex?T_e%3CT">). The parameter <img src="https://latex.codecogs.com/png.latex?k">, with units 1/time, is a heat transfer rate constant and exists only to account for different media conducting heat differently; some things heat and cool faster than others. We can, as applied mathematicians often do, <strong>non-dimensionalize</strong> our ODE to look at the qualitative behaviour of the solution. Let <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20k%20t"> be a non-dimensional time, and let <img src="https://latex.codecogs.com/png.latex?y"> be a non-dimensional temperature, defined as the fraction of the initial temperature gap that remains, so that it starts at 1 and decays to 0:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20y(%5Ctau)%20=%20%5Cdfrac%7BT_e%20-%20T(t)%7D%7BT_e%20-%20T_0%7D%20%5C%3E,%20%5Cquad%20%5Ctext%7Bi.e.%7D%20%5Cquad%20T(t)%20=%20T_e%20-%20(T_e%20-%20T_0)%5C,%20y(k%20t)%20%5C%3E.%20"></p>
+<p>Differentiating with the chain rule, and using <img src="https://latex.codecogs.com/png.latex?d%5Ctau/dt%20=%20k">, gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7BdT%7D%7Bdt%7D%20=%20-(T_e%20-%20T_0)%20%5Cdfrac%7Bd%5Ctau%7D%7Bdt%7D%5Cdfrac%7Bdy%7D%7Bd%5Ctau%7D%20=%20-k%20(T_e%20-%20T_0)%20%5Cdfrac%7Bdy%7D%7Bd%5Ctau%7D%20%5C%3E.%20"></p>
+<p>The right-hand side of the ODE is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20k(T_e%20-%20T)%20=%20k(T_e%20-%20T_0)%5C,%20y%20%5C%3E.%20"></p>
+<p>Equating the two, the factor <img src="https://latex.codecogs.com/png.latex?k(T_e%20-%20T_0)"> cancels from both sides, leaving the non-dimensional ODE</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7Bdy%7D%7Bd%5Ctau%7D%20=%20-y%20%5C%3E,%20%5Cquad%20y(0)%20=%201%20%5C%3E.%20"></p>
+<p>Neither <img src="https://latex.codecogs.com/png.latex?k">, <img src="https://latex.codecogs.com/png.latex?T_0">, nor <img src="https://latex.codecogs.com/png.latex?T_e"> appear anymore. Every cooling (or heating) curve is the same curve, just stretched in time by <img src="https://latex.codecogs.com/png.latex?1/k"> and in temperature by <img src="https://latex.codecogs.com/png.latex?T_e%20-%20T_0">. This is perhaps the simplest ODE to solve, and even if you’ve never heard of variation of parameters, integrating factors, or the Wronskian, you can probably guess that</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20y(%5Ctau)%20=%20%5Cexp(-%5Ctau)%20%5C%3E.%20"></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The solution <img src="https://latex.codecogs.com/png.latex?y(%5Ctau)%20=%20e%5E%7B-%5Ctau%7D"> of the non-dimensional ODE from Newton’s law of cooling. The vertical axis is <img src="https://latex.codecogs.com/png.latex?y%20=%20(T_e%20-%20T)/(T_e%20-%20T_0)">, the fraction of the initial temperature gap that remains, and the horizontal axis is <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20kt">. The curve is drawn until <img src="https://latex.codecogs.com/png.latex?y%20=%200.01">.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/ode-solution-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>But wait; something is wrong. Your data show that the ham you’re heating does not start heating immediately, whereas the solution to the ODE shows that the temperature starts changing immediately. What is the problem here?</p>
+<p>As physicists do, assume your ham is a homogeneous sphere. The heat must diffuse from the exterior to the interior (where I assume your probe was). Our model above is probably good for the bit of ham which is <img src="https://latex.codecogs.com/png.latex?dx"> inwards from the exterior, but not a general model of how the ham will heat.</p>
+<p>For that, we will need to talk about PDEs, but we will see we can leverage the ham’s symmetry to greatly simplify the problem.</p>
+</section>
+<section id="the-heat-equation-on-a-homogeneous-sphere" class="level2">
+<h2 class="anchored" data-anchor-id="the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</h2>
+<p>We have assumed that the ham is a homogeneous sphere. I will also assume:</p>
+<ul>
+<li><p>Your ham was stored in the fridge long enough to come to a uniform temperature, <img src="https://latex.codecogs.com/png.latex?T_0">, throughout the ham.</p></li>
+<li><p>Your oven is stable: its temperature is held at <img src="https://latex.codecogs.com/png.latex?T_e"> everywhere, with no hot or cold spots.</p></li>
+<li><p>Your probe is of length <img src="https://latex.codecogs.com/png.latex?R">, which also happens to be the radius of the ham, so that the probe’s tip is at the center of the ham.</p></li>
+<li><p>For fun, I will assume your probe also has sensors along the probe, not just at the tip.</p></li>
+</ul>
+<p>Let’s start with the heat equation as a partial differential equation (PDE). The heat equation is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20T(%5Cmathbf%7Bx%7D,%20t)%7D%7B%5Cpartial%20t%7D%20=%20%5Calpha%20%5Cnabla%5E2%20T(%5Cmathbf%7Bx%7D,%20t)%20=%20%5Calpha%20%5Csum_%7Bj%7D%20%5Cdfrac%7B%5Cpartial%5E2%20T%7D%7B%5Cpartial%20x_j%5E2%7D%20%5C%3E."></p>
+<p>I’m skipping <em>a lot</em> of physics here, but if you stare hard enough you can convince yourself that the rate of change in temperature at the point <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> in the ham at time <img src="https://latex.codecogs.com/png.latex?t"> is proportional to the curvature of <img src="https://latex.codecogs.com/png.latex?T(%5Cmathbf%7Bx%7D,%20t)">; when the curvature is low, the temperature at <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> is close to the average of its surroundings, so the heat flowing in balances the heat flowing out and the temperature at <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> barely changes. The initial boundary value problem can thus be stated as</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdfrac%7B%5Cpartial%20T(%5Cmathbf%7Bx%7D,%20t)%7D%7B%5Cpartial%20t%7D%20&amp;=%20%5Calpha%20%5Cnabla%5E2%20T(%5Cmathbf%7Bx%7D,%20t)%20%5C%3E,%20%5Cquad%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert%20%3C%20R%20%5C%5C%0AT(%5Cmathbf%7Bx%7D,%200)%20&amp;=%20T_0%20%5C%3E,%20%5C%5C%0AT(%5Cmathbf%7Bx%7D,%20t)%20&amp;=%20T_e%20%5C%3E,%20%5Cquad%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert%20=%20R%20%5C%3E.%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Since we’re doing this on a sphere, we may be tempted to convert the PDE into spherical coordinates and try to solve it in that coordinate system. However, because we have assumed that the ham is a sphere, and a homogeneous sphere at that, we can make a great number of simplifications due to the sphere’s symmetry.</p>
+<p>First, the sphere implies rotational symmetry, and it is straightforward to prove that if <img src="https://latex.codecogs.com/png.latex?T(%5Cmathbf%7Bx%7D,%20t)"> is a solution to the heat equation then so too is <img src="https://latex.codecogs.com/png.latex?T(Q%5Cmathbf%7Bx%7D,%20t)"> for rotation matrices <img src="https://latex.codecogs.com/png.latex?Q"> (which have the property that <img src="https://latex.codecogs.com/png.latex?Q%5E%7B%5Ctop%7DQ%20=%20I">; see the proof below).</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Proof: the heat equation is rotationally symmetric
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Let <img src="https://latex.codecogs.com/png.latex?Q"> be a rotation matrix, so <img src="https://latex.codecogs.com/png.latex?Q%5E%7B%5Ctop%7DQ%20=%20I"> (and hence <img src="https://latex.codecogs.com/png.latex?QQ%5E%7B%5Ctop%7D%20=%20I">), and suppose <img src="https://latex.codecogs.com/png.latex?T(%5Cmathbf%7Bx%7D,%20t)"> solves the heat equation</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20T%7D%7B%5Cpartial%20t%7D%20=%20%5Calpha%20%5Cnabla%5E2%20T%20%5C%3E,%20"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?%5Cnabla%5E2%20T%20=%20%5Cnabla%20%5Ccdot%20%5Cnabla%20T%20=%20%5Ctext%7Btr%7D%5Cleft(%5Cnabla%20%5Cnabla%5E%7B%5Ctop%7D%20T%5Cright)"> is the trace of the Hessian matrix of <img src="https://latex.codecogs.com/png.latex?T">.</p>
+<p>Define the rotated function <img src="https://latex.codecogs.com/png.latex?u(%5Cmathbf%7Bx%7D,%20t)%20=%20T(Q%5Cmathbf%7Bx%7D,%20t)">. We will show that <img src="https://latex.codecogs.com/png.latex?u"> also solves the heat equation.</p>
+<p><strong>Time derivative.</strong> <img src="https://latex.codecogs.com/png.latex?Q"> does not depend on <img src="https://latex.codecogs.com/png.latex?t">, so</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20u%7D%7B%5Cpartial%20t%7D(%5Cmathbf%7Bx%7D,%20t)%20=%20%5Cdfrac%7B%5Cpartial%20T%7D%7B%5Cpartial%20t%7D(Q%5Cmathbf%7Bx%7D,%20t)%20%5C%3E.%20"></p>
+<p><strong>Spatial derivatives.</strong> The map <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D%20%5Cmapsto%20Q%5Cmathbf%7Bx%7D"> is linear with Jacobian <img src="https://latex.codecogs.com/png.latex?Q">, so by the chain rule the gradient of <img src="https://latex.codecogs.com/png.latex?u"> is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cnabla%20u(%5Cmathbf%7Bx%7D,%20t)%20=%20Q%5E%7B%5Ctop%7D%20%5Cleft(%5Cnabla%20T%5Cright)(Q%5Cmathbf%7Bx%7D,%20t)%20%5C%3E.%20"></p>
+<p>Applying the chain rule a second time, the Hessian of <img src="https://latex.codecogs.com/png.latex?u"> is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cnabla%20%5Cnabla%5E%7B%5Ctop%7D%20u(%5Cmathbf%7Bx%7D,%20t)%20=%20Q%5E%7B%5Ctop%7D%20%5Cleft(%5Cnabla%20%5Cnabla%5E%7B%5Ctop%7D%20T%5Cright)(Q%5Cmathbf%7Bx%7D,%20t)%5C,%20Q%20%5C%3E.%20"></p>
+<p>The Laplacian is the trace of the Hessian. Using the cyclic property of the trace, <img src="https://latex.codecogs.com/png.latex?%5Ctext%7Btr%7D(AB)%20=%20%5Ctext%7Btr%7D(BA)">, and <img src="https://latex.codecogs.com/png.latex?QQ%5E%7B%5Ctop%7D%20=%20I">,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cnabla%5E2%20u(%5Cmathbf%7Bx%7D,%20t)%20=%20%5Ctext%7Btr%7D%5Cleft(Q%5E%7B%5Ctop%7D%20%5Cleft(%5Cnabla%20%5Cnabla%5E%7B%5Ctop%7D%20T%5Cright)(Q%5Cmathbf%7Bx%7D,%20t)%5C,%20Q%5Cright)%20=%20%5Ctext%7Btr%7D%5Cleft(%5Cleft(%5Cnabla%20%5Cnabla%5E%7B%5Ctop%7D%20T%5Cright)(Q%5Cmathbf%7Bx%7D,%20t)%5C,%20QQ%5E%7B%5Ctop%7D%5Cright)%20=%20%5Cnabla%5E2%20T(Q%5Cmathbf%7Bx%7D,%20t)%20%5C%3E.%20"></p>
+<p><strong>Putting it together.</strong></p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20u%7D%7B%5Cpartial%20t%7D(%5Cmathbf%7Bx%7D,%20t)%20=%20%5Cdfrac%7B%5Cpartial%20T%7D%7B%5Cpartial%20t%7D(Q%5Cmathbf%7Bx%7D,%20t)%20=%20%5Calpha%20%5Cnabla%5E2%20T(Q%5Cmathbf%7Bx%7D,%20t)%20=%20%5Calpha%20%5Cnabla%5E2%20u(%5Cmathbf%7Bx%7D,%20t)%20%5C%3E,%20"></p>
+<p>so <img src="https://latex.codecogs.com/png.latex?u"> solves the heat equation.</p>
+<p><strong>Boundary and initial conditions.</strong> Rotations preserve length, <img src="https://latex.codecogs.com/png.latex?%5ClVert%20Q%5Cmathbf%7Bx%7D%20%5CrVert%20=%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert">, so <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> is inside the sphere of radius <img src="https://latex.codecogs.com/png.latex?R"> exactly when <img src="https://latex.codecogs.com/png.latex?Q%5Cmathbf%7Bx%7D"> is, and <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> is on the surface exactly when <img src="https://latex.codecogs.com/png.latex?Q%5Cmathbf%7Bx%7D"> is. The surface condition (<img src="https://latex.codecogs.com/png.latex?T%20=%20T_e"> for <img src="https://latex.codecogs.com/png.latex?%5ClVert%5Cmathbf%7Bx%7D%5CrVert%20=%20R">) and the initial condition (a uniform <img src="https://latex.codecogs.com/png.latex?T%20=%20T_0"> inside the ham) are the same at every point of the surface and at every point of the interior respectively, so <img src="https://latex.codecogs.com/png.latex?u"> satisfies them too.</p>
+<p><strong>Conclusion.</strong> Both <img src="https://latex.codecogs.com/png.latex?T"> and <img src="https://latex.codecogs.com/png.latex?u"> solve the same boundary value problem, which has a unique solution, so <img src="https://latex.codecogs.com/png.latex?u%20=%20T">. That is, <img src="https://latex.codecogs.com/png.latex?T(Q%5Cmathbf%7Bx%7D,%20t)%20=%20T(%5Cmathbf%7Bx%7D,%20t)"> for every rotation <img src="https://latex.codecogs.com/png.latex?Q">. Any two points at the same distance from the center are related by some rotation, so <img src="https://latex.codecogs.com/png.latex?T"> can only depend on <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> through <img src="https://latex.codecogs.com/png.latex?r%20=%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20T(%5Cmathbf%7Bx%7D,%20t)%20=%20T(r,%20t)%20%5C%3E.%20"></p>
+</div>
+</div>
+</div>
+<p>This means we don’t need to worry about spherical, or even polar coordinates; we just need to work in terms of the radial coordinate (i.e.&nbsp;position along the probe), <img src="https://latex.codecogs.com/png.latex?0%20%5Cleq%20r%20%5Cleq%20R">.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>A homogeneous ham of radius <img src="https://latex.codecogs.com/png.latex?R"> with one octant cut away to show the inside: pink meat, a thin layer of fat, and a brown rind under the glazed exterior. The red line is the probe, which runs along one radius from the center to the surface.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/ham-cutaway-1.png" class="img-fluid figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Our initial boundary value problem, after expressing the Laplacian in spherical coordinates and dropping all terms that don’t depend on the radius, is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdfrac%7B%5Cpartial%20T(r,%20t)%7D%7B%5Cpartial%20t%7D%20&amp;=%20%5Cdfrac%7B%5Calpha%7D%7Br%5E2%7D%20%5Cdfrac%7B%5Cpartial%7D%7B%5Cpartial%20r%7D%20%5Cleft(%20r%5E2%20%5Cdfrac%7B%5Cpartial%20T(r,%20t)%7D%7B%5Cpartial%20r%7D%20%5Cright)%20%5C%3E,%20%5Cquad%200%20%3C%20r%20%3C%20R%20%5C%5C%0AT(r,%200)%20&amp;=%20T_0%20%5C%3E,%20%5C%5C%0AT(R,%20t)%20&amp;=%20T_e%20%5C%3E,%20%5C%5C%0AT(0,%20t)%20&amp;%3C%20%5Cinfty%20%5C%3E.%0A%5Cend%7Baligned%7D%0A"></p>
+<p>As we did before, let’s non-dimensionalize this so that terms like the length of the probe, <img src="https://latex.codecogs.com/png.latex?R">, and the diffusivity, <img src="https://latex.codecogs.com/png.latex?%5Calpha">, don’t appear. Assuming <img src="https://latex.codecogs.com/png.latex?T_0%20%5Cneq%20T_e">, we can non-dimensionalize by letting</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20y%20=%20%5Cdfrac%7BT_e%20-%20T%7D%7BT_e%20-%20T_0%7D%20%5C%3E,%20%5Cquad%20z%20=%20%5Cdfrac%7Br%7D%7BR%7D%20%5C%3E,%20%5Cquad%20%5Ctau%20=%20%5Cdfrac%7B%5Calpha%20t%7D%7BR%5E2%7D%20%5C%3E.%20"></p>
+<p>The variable <img src="https://latex.codecogs.com/png.latex?y"> is the same fraction of the initial temperature gap that remains as before: <img src="https://latex.codecogs.com/png.latex?y%20=%201"> means “still at the fridge temperature” and <img src="https://latex.codecogs.com/png.latex?y%20=%200"> means “in equilibrium with the surface”. The variable <img src="https://latex.codecogs.com/png.latex?z"> is the fraction of the way from the center to the surface, and <img src="https://latex.codecogs.com/png.latex?%5Ctau"> is a non-dimensional time.</p>
+<p>To substitute, write <img src="https://latex.codecogs.com/png.latex?T%20=%20T_e%20-%20(T_e%20-%20T_0)%5C,%20y(z,%20%5Ctau)">. The chain rule, using <img src="https://latex.codecogs.com/png.latex?%5Cpartial%20%5Ctau%20/%20%5Cpartial%20t%20=%20%5Calpha%20/%20R%5E2">, <img src="https://latex.codecogs.com/png.latex?%5Cpartial%20z%20/%20%5Cpartial%20r%20=%201/R">, and <img src="https://latex.codecogs.com/png.latex?r%20=%20Rz">, gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20T%7D%7B%5Cpartial%20t%7D%20=%20-(T_e%20-%20T_0)%20%5Cdfrac%7B%5Calpha%7D%7BR%5E2%7D%20%5Cdfrac%7B%5Cpartial%20y%7D%7B%5Cpartial%20%5Ctau%7D%20%5C%3E,%20%5Cqquad%20%5Cdfrac%7B%5Calpha%7D%7Br%5E2%7D%20%5Cdfrac%7B%5Cpartial%7D%7B%5Cpartial%20r%7D%20%5Cleft(%20r%5E2%20%5Cdfrac%7B%5Cpartial%20T%7D%7B%5Cpartial%20r%7D%20%5Cright)%20=%20-(T_e%20-%20T_0)%20%5Cdfrac%7B%5Calpha%7D%7BR%5E2%7D%20%5Cdfrac%7B1%7D%7Bz%5E2%7D%20%5Cdfrac%7B%5Cpartial%7D%7B%5Cpartial%20z%7D%20%5Cleft(%20z%5E2%20%5Cdfrac%7B%5Cpartial%20y%7D%7B%5Cpartial%20z%7D%20%5Cright)%20%5C%3E.%20"></p>
+<p>As with the ODE, the factor <img src="https://latex.codecogs.com/png.latex?-(T_e%20-%20T_0)%5C,%5Calpha%20/%20R%5E2"> is common to both sides and cancels. The initial condition becomes <img src="https://latex.codecogs.com/png.latex?y(z,%200)%20=%201"> and the surface condition becomes <img src="https://latex.codecogs.com/png.latex?y(1,%20%5Ctau)%20=%200">, so the non-dimensional problem is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdfrac%7B%5Cpartial%20y%7D%7B%5Cpartial%20%5Ctau%7D%20&amp;=%20%5Cdfrac%7B1%7D%7Bz%5E2%7D%20%5Cdfrac%7B%5Cpartial%7D%7B%5Cpartial%20z%7D%20%5Cleft(%20z%5E2%20%5Cdfrac%7B%5Cpartial%20y%7D%7B%5Cpartial%20z%7D%20%5Cright)%20%5C%3E,%20%5Cquad%200%20%3C%20z%20%3C%201%20%5C%3E,%20%5C%20%5Ctau%20%3E%200%20%5C%5C%0Ay(z,%200)%20&amp;=%201%20%5C%3E,%20%5C%5C%0Ay(1,%20%5Ctau)%20&amp;=%200%20%5C%3E,%20%5C%5C%0Ay(0,%20%5Ctau)%20&amp;%3C%20%5Cinfty%20%5C%3E.%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Lastly (and I promise we will get to the “meat”<sup>1</sup> after this), note one last simplification</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B1%7D%7Bz%5E2%7D%20%5Cdfrac%7B%5Cpartial%7D%7B%5Cpartial%20z%7D%20%5Cleft(%20z%5E2%20%5Cdfrac%7B%5Cpartial%20y%7D%7B%5Cpartial%20z%7D%20%5Cright)%20=%20%5Cdfrac%7B1%7D%7Bz%7D%20%5Cdfrac%7B%5Cpartial%5E2%7D%7B%5Cpartial%20z%5E2%7D%5Cleft(z%20y%5Cright)%20"></p>
+<p>so letting <img src="https://latex.codecogs.com/png.latex?u(z,%20%5Ctau)%20=%20z%5C,%20y(z,%20%5Ctau)"> and multiplying the PDE by <img src="https://latex.codecogs.com/png.latex?z"> turns the problem into the one-dimensional heat equation (namely across the probe)</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdfrac%7B%5Cpartial%20u%7D%7B%5Cpartial%20%5Ctau%7D%20&amp;=%20%5Cdfrac%7B%5Cpartial%5E2%20u%7D%7B%5Cpartial%20z%5E2%7D%20%5C%3E,%20%5Cquad%200%20%3C%20z%20%3C%201%20%5C%3E,%20%5C%20%5Ctau%20%3E%200%20%5C%5C%0Au(z,%200)%20&amp;=%20z%20%5C%3E,%20%5C%5C%0Au(0,%20%5Ctau)%20&amp;=%20u(1,%20%5Ctau)%20=%200%20%5C%3E.%0A%5Cend%7Baligned%7D%0A"></p>
+<p>The troublesome <img src="https://latex.codecogs.com/png.latex?2/z"> term is gone, and the condition that <img src="https://latex.codecogs.com/png.latex?y"> stays finite at the center becomes the ordinary boundary condition <img src="https://latex.codecogs.com/png.latex?u(0,%20%5Ctau)%20=%200">. The solution to this PDE can be found very readily in undergrad texts in PDEs and involves a technique called separation of variables. I won’t go over this here, but you can read what Claude wrote in the section below to convince yourself that the solution is the series that follows it.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Derivation: separation of variables and eigenfunctions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Separate variables.</strong> Look for solutions of the PDE and the boundary conditions of the form <img src="https://latex.codecogs.com/png.latex?u(z,%20%5Ctau)%20=%20X(z)%5C,%20G(%5Ctau)">. Substituting into <img src="https://latex.codecogs.com/png.latex?u_%5Ctau%20=%20u_%7Bzz%7D"> gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7BG'(%5Ctau)%7D%7BG(%5Ctau)%7D%20=%20%5Cdfrac%7BX''(z)%7D%7BX(z)%7D%20%5C%3E.%20"></p>
+<p>The left side depends only on <img src="https://latex.codecogs.com/png.latex?%5Ctau"> and the right side only on <img src="https://latex.codecogs.com/png.latex?z">, so both must equal a constant, which we write as <img src="https://latex.codecogs.com/png.latex?-%5Clambda">. This splits the PDE into two ODEs,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20X''%20+%20%5Clambda%20X%20=%200%20%5C%3E,%20%5Cquad%20X(0)%20=%20X(1)%20=%200%20%5C%3E,%20%5Cqquad%5Cqquad%20G'%20=%20-%5Clambda%20G%20%5C%3E.%20"></p>
+<p><strong>Find the eigenfunctions.</strong> The problem for <img src="https://latex.codecogs.com/png.latex?X"> is an eigenvalue problem, and we need nontrivial solutions.</p>
+<ul>
+<li>If <img src="https://latex.codecogs.com/png.latex?%5Clambda%20=%200">, then <img src="https://latex.codecogs.com/png.latex?X%20=%20a%20+%20bz">, and <img src="https://latex.codecogs.com/png.latex?X(0)%20=%20X(1)%20=%200"> forces <img src="https://latex.codecogs.com/png.latex?a%20=%20b%20=%200">.</li>
+<li>If <img src="https://latex.codecogs.com/png.latex?%5Clambda%20=%20-%5Cmu%5E2%20%3C%200">, then <img src="https://latex.codecogs.com/png.latex?X%20=%20a%5Ccosh(%5Cmu%20z)%20+%20b%5Csinh(%5Cmu%20z)">. <img src="https://latex.codecogs.com/png.latex?X(0)%20=%200"> gives <img src="https://latex.codecogs.com/png.latex?a%20=%200"> and <img src="https://latex.codecogs.com/png.latex?X(1)%20=%200"> gives <img src="https://latex.codecogs.com/png.latex?b%20%5Csinh%20%5Cmu%20=%200">, so <img src="https://latex.codecogs.com/png.latex?b%20=%200">.</li>
+<li>If <img src="https://latex.codecogs.com/png.latex?%5Clambda%20=%20%5Comega%5E2%20%3E%200">, then <img src="https://latex.codecogs.com/png.latex?X%20=%20a%5Ccos(%5Comega%20z)%20+%20b%5Csin(%5Comega%20z)">. <img src="https://latex.codecogs.com/png.latex?X(0)%20=%200"> gives <img src="https://latex.codecogs.com/png.latex?a%20=%200">, and <img src="https://latex.codecogs.com/png.latex?X(1)%20=%20b%20%5Csin%5Comega%20=%200"> has a nontrivial solution only when <img src="https://latex.codecogs.com/png.latex?%5Comega%20=%20n%5Cpi"> for <img src="https://latex.codecogs.com/png.latex?n%20=%201,%202,%20%5Cldots"></li>
+</ul>
+<p>So the eigenvalues and eigenfunctions are</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Clambda_n%20=%20n%5E2%5Cpi%5E2%20%5C%3E,%20%5Cqquad%20X_n(z)%20=%20%5Csin(n%5Cpi%20z)%20%5C%3E,%20%5Cqquad%20G_n(%5Ctau)%20=%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E,%20%5Cqquad%20n%20=%201,%202,%20%5Cldots%20"></p>
+<p><strong>Superpose.</strong> The PDE and the boundary conditions are linear, so any sum of these solutions is also a solution,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20u(z,%20%5Ctau)%20=%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%20b_n%20%5Csin(n%5Cpi%20z)%5C,%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E.%20"></p>
+<p><strong>Match the initial condition.</strong> At <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%200"> we need <img src="https://latex.codecogs.com/png.latex?u(z,%200)%20=%20z">, so the <img src="https://latex.codecogs.com/png.latex?b_n"> are the Fourier sine coefficients of <img src="https://latex.codecogs.com/png.latex?z"> on <img src="https://latex.codecogs.com/png.latex?(0,%201)">. The eigenfunctions are orthogonal, <img src="https://latex.codecogs.com/png.latex?%5Cint_0%5E1%20%5Csin(n%5Cpi%20z)%5Csin(m%5Cpi%20z)%5C,%20dz%20=%20%5Ctfrac%7B1%7D%7B2%7D%5Cdelta_%7Bnm%7D">, so multiplying by <img src="https://latex.codecogs.com/png.latex?%5Csin(m%5Cpi%20z)"> and integrating gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20b_n%20=%202%5Cint_0%5E1%20z%20%5Csin(n%5Cpi%20z)%5C,%20dz%20%5C%3E.%20"></p>
+<p>Integrating by parts,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cint_0%5E1%20z%20%5Csin(n%5Cpi%20z)%5C,%20dz%20=%20%5Cleft%5B-%5Cdfrac%7Bz%5Ccos(n%5Cpi%20z)%7D%7Bn%5Cpi%7D%5Cright%5D_0%5E1%20+%20%5Cdfrac%7B1%7D%7Bn%5Cpi%7D%5Cint_0%5E1%20%5Ccos(n%5Cpi%20z)%5C,%20dz%20=%20-%5Cdfrac%7B(-1)%5En%7D%7Bn%5Cpi%7D%20+%200%20=%20%5Cdfrac%7B(-1)%5E%7Bn+1%7D%7D%7Bn%5Cpi%7D%20%5C%3E,%20"></p>
+<p>so that <img src="https://latex.codecogs.com/png.latex?b_n%20=%20%5Cdfrac%7B2(-1)%5E%7Bn+1%7D%7D%7Bn%5Cpi%7D">. Substituting these into the superposition gives the solution below, and dividing by <img src="https://latex.codecogs.com/png.latex?z"> returns <img src="https://latex.codecogs.com/png.latex?y(z,%20%5Ctau)%20=%20u(z,%20%5Ctau)%20/%20z">.</p>
+</div>
+</div>
+</div>
+<p><img src="https://latex.codecogs.com/png.latex?%20u(z,%20%5Ctau)%20=%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%20%5Cdfrac%7B2(-1)%5E%7Bn+1%7D%7D%7Bn%5Cpi%7D%20%5Csin(n%5Cpi%20z)%5C,%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E.%20"></p>
+<p>To get back to the temperature fraction <img src="https://latex.codecogs.com/png.latex?y">, undo the substitution <img src="https://latex.codecogs.com/png.latex?u%20=%20z%5C,%20y"> by dividing by <img src="https://latex.codecogs.com/png.latex?z">,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20y(z,%20%5Ctau)%20=%20%5Cdfrac%7Bu(z,%20%5Ctau)%7D%7Bz%7D%20=%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%20%5Cdfrac%7B2(-1)%5E%7Bn+1%7D%7D%7Bn%5Cpi%7D%20%5Cdfrac%7B%5Csin(n%5Cpi%20z)%7D%7Bz%7D%5C,%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E.%20"></p>
+<p>At the center, <img src="https://latex.codecogs.com/png.latex?z%20=%200">, this is <img src="https://latex.codecogs.com/png.latex?0/0">, so we take the limit instead. First, take a look at the interactive figure below. I’ve sliced your ham in half so you can get an idea of how the temperature changes both radially and in time; drag the slider to move through time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="377" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 376;"><span id="cb1-377"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// y(z, tau): the series solution.  At z = 0, sin(n pi z) / (n pi z) -&gt; 1.</span></span>
+<span id="cb1-378">yFraction <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(z<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> tau<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> nTerms <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">400</span>) {</span>
+<span id="cb1-379">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (tau <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">?</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-380">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">let</span> s <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-381">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">let</span> n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> nTerms<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> n<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">++</span>) {</span>
+<span id="cb1-382">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> decay <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> tau)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-383">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (decay <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-14</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-384">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> sinc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> z <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-9</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">?</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sin</span>(n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> z) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> z)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-385">    s <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> (n <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">===</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">?</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> sinc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> decay<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-386">  }</span>
+<span id="cb1-387">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> s<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb1-388">}</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="392" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 391;"><span id="cb2-392">viewof tau <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Inputs<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">range</span>([<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.4</span>]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> {</span>
+<span id="cb2-393">  <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">value</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.03</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">step</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.0005</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">label</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Time, τ = αt/R²"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">width</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">480</span></span>
+<span id="cb2-394">})</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="399" data-source-offset="-0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 398;"><span id="cb3-399">size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">300</span>  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// width of the slice, in pixels</span></span>
+<span id="cb3-400"></span>
+<span id="cb3-401"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// one persistent canvas, redrawn whenever the slider moves</span></span>
+<span id="cb3-402">sliceCanvas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {</span>
+<span id="cb3-403">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> dpr <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">window</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">devicePixelRatio</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">||</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb3-404">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> canvas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">document</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">createElement</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"canvas"</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb3-405">  canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> dpr)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb3-406">  canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"px"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb3-407">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb3-408">}</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="411" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 410;"><span id="cb4-411">{</span>
+<span id="cb4-412">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> canvas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sliceCanvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> ctx <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">getContext</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2d"</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-413">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> W <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> canvas<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> c <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> W <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> rad <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.94</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> scale <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> W <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> size<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-414"></span>
+<span id="cb4-415">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// the solution only depends on the radius, so evaluate it once on a fine radial grid</span></span>
+<span id="cb4-416">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> M <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">600</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-417">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> clamp01 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> v <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">=&gt;</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">min</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">max</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> v))<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-418">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> colours <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Array</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from</span>({<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">length</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> M <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> (_<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> k) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">=&gt;</span></span>
+<span id="cb4-419">    d3<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rgb</span>(d3<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">interpolateRdYlBu</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clamp01</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">yFraction</span>(k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> M<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> tau)))))<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-420"></span>
+<span id="cb4-421">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> img <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">createImageData</span>(W<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> W)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-422">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">let</span> j <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> j <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> W<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> j<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">++</span>) {</span>
+<span id="cb4-423">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">let</span> i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> W<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> i<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">++</span>) {</span>
+<span id="cb4-424">      <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">hypot</span>(i <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> j <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> c) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> rad<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-425">      <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">continue</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-426">      <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> colours[<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> M)]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> (j <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> W <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> i)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-427">      img<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data</span>[p] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">r</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> img<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data</span>[p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">g</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> img<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data</span>[p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> col<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">b</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> img<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data</span>[p <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">255</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-428">    }</span>
+<span id="cb4-429">  }</span>
+<span id="cb4-430">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clearRect</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> W<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> W)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-431">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">putImageData</span>(img<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-432"></span>
+<span id="cb4-433">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// outline of the ham, and the probe from the center to the surface</span></span>
+<span id="cb4-434">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineWidth</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> scale<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-435">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">strokeStyle</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#6E3515"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-436">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">beginPath</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arc</span>(c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> rad<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">stroke</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-437">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">strokeStyle</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"firebrick"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineWidth</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> scale<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-438">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">beginPath</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">moveTo</span>(c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> c)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">lineTo</span>(c <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> rad<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> c)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">stroke</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-439">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fillStyle</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"firebrick"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-440">  ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">beginPath</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arc</span>(c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> c<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> scale<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Math</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">PI</span>)<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span> ctx<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fill</span>()<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-441"></span>
+<span id="cb4-442">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// temperature fraction along the probe, from the center (z = 0) to the surface (z = 1)</span></span>
+<span id="cb4-443">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> tip <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">z</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">yFraction</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> tau)}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-444">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> along <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">Array</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from</span>({<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">length</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">201</span>}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> (_<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> k) <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">=&gt;</span> ({<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">z</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">200</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">yFraction</span>(k <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">200</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> tau)}))<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-445">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> profile <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Plot<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot</span>({</span>
+<span id="cb4-446">    <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">width</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> size <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">height</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> size<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">marginLeft</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span></span>
+<span id="cb4-447">    <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">x</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">label</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"z = r / R →"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">domain</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span></span>
+<span id="cb4-448">    <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">label</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"↑ y(z, τ)"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">domain</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">grid</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">true</span>}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span></span>
+<span id="cb4-449">    <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">marks</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> [</span>
+<span id="cb4-450">      Plot<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">line</span>(along<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">x</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"z"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">stroke</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"firebrick"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">strokeWidth</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>})<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span></span>
+<span id="cb4-451">      Plot<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dot</span>([tip]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">x</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"z"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">fill</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"firebrick"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">r</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>})<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span></span>
+<span id="cb4-452">      Plot<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">text</span>([tip]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">x</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"z"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">text</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> d <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">=&gt;</span> <span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`tip: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">${</span>d<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">toFixed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">dx</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">dy</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">textAnchor</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"start"</span>})</span>
+<span id="cb4-453">    ]</span>
+<span id="cb4-454">  })<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-455">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">const</span> legend <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Plot<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">legend</span>({<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">color</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> {<span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">type</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"linear"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">scheme</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rdylbu"</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">domain</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">label</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span>}<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">,</span> <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">width</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">240</span>})<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-456"></span>
+<span id="cb4-457">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">html</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`&lt;figure style="text-align:center; margin:1rem 0"&gt;</span></span>
+<span id="cb4-458"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">    &lt;figcaption style="margin-bottom:0.5rem"&gt;Cross-section through the center of the ham (left) and the temperature fraction y(z, τ) along the probe (right) at τ = </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">${</span>tau<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">toFixed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">. Blue is still at the fridge temperature (y = 1) and red has reached the oven temperature (y = 0). The red line is the probe, and the dot on the curve marks its tip, at the center of the ham.&lt;/figcaption&gt;</span></span>
+<span id="cb4-459"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">    &lt;div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; justify-content:center"&gt;</span></span>
+<span id="cb4-460"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">      &lt;div&gt;</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">${</span>canvas<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">&lt;div style="text-align:center"&gt;</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">${</span>legend<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">&lt;/div&gt;&lt;/div&gt;</span></span>
+<span id="cb4-461"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">      &lt;div&gt;</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">${</span>profile<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">&lt;/div&gt;</span></span>
+<span id="cb4-462"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">    &lt;/div&gt;</span></span>
+<span id="cb4-463"><span class="vs" style="color: #20794D;
+background-color: null;
+font-style: inherit;">  &lt;/figure&gt;`</span><span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">;</span></span>
+<span id="cb4-464">}</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<p>Back to your original problem. Assuming that the tip of the probe is in the center, we want an expression for <img src="https://latex.codecogs.com/png.latex?y(0,%20%5Ctau)"> so you can model how your ham heats up over time. Again, taking the limit as <img src="https://latex.codecogs.com/png.latex?z%20%5Cto%200">, we find that <img src="https://latex.codecogs.com/png.latex?%5Csin(n%20%5Cpi%20z)%20/%20z%20%5Cto%20n%5Cpi"> meaning an expression for <img src="https://latex.codecogs.com/png.latex?y(0,%20%5Ctau)"> is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20y(0,%20%5Ctau)%20=%20%5Csum_%7Bn=1%7D%5E%5Cinfty%20%202(-1)%5E%7Bn+1%7D%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E.%20"></p>
+<p>Below, I plot the first 200 terms of the solution, which now has that characteristic pause at the initial temperature that our ODE above lacked.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The temperature fraction at the center of the ham (the tip of the probe), <img src="https://latex.codecogs.com/png.latex?y(0,%20%5Ctau)%20=%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%202(-1)%5E%7Bn+1%7D%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D">, computed from the first 200 terms. The series does not converge at <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%200">, so <img src="https://latex.codecogs.com/png.latex?y(0,%200)%20=%201"> is set from the initial condition. Unlike the ODE solution, the center stays essentially at its initial temperature for a short time before decaying.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/core-temperature-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>I know you’re a Bayesian, so you could very easily do this in Stan if you wanted. However, remember that <img src="https://latex.codecogs.com/png.latex?y"> is the <em>proportion</em> of the initial temperature gap left, so to fit your data you would need to convert back to temperature scale. Undoing the non-dimensionalization, <img src="https://latex.codecogs.com/png.latex?T%20=%20T_e%20-%20(T_e%20-%20T_0)%5C,%20y"> with <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20%5Calpha%20t%20/%20R%5E2">, the temperature at the tip of your probe is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20T(0,%20t)%20=%20T_e%20-%20(T_e%20-%20T_0)%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%202(-1)%5E%7Bn+1%7D%20%5Cexp%5Cleft(-%5Cdfrac%7Bn%5E2%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20%5C%3E.%20"></p>
+<p>You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, <img src="https://latex.codecogs.com/png.latex?%5Calpha">.</p>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>hehe↩︎</p></li>
+</ol>
+</section></div> ]]></description>
+  <guid>https://dpananos.github.io/posts/2026-12-13-heat/</guid>
+  <pubDate>Sun, 13 Dec 2026 05:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Advent of Code Day 4 Solution</title>
   <dc:creator>Demetri Pananos</dc:creator>
@@ -6611,31 +8174,6 @@ font-style: inherit;">NA</span>)</span></code></pre></div></div>
   <category>R</category>
   <guid>https://dpananos.github.io/posts/2025-11-12-glmfe/</guid>
   <pubDate>Thu, 13 Nov 2025 05:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>On Climbing Hills</title>
-  <dc:creator>Demetri Pananos</dc:creator>
-  <link>https://dpananos.github.io/posts/2025-10-15-hills/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<p>I’ve been climbing this hill for what feels like a long time. I can look back and see how high I’ve climbed, the rocks I’ve had to overcome, and the gullies I nearly was trapped in. But as I look forward, all I see is more hill.</p>
-<p>A lot of people are on this hill with me. Some are climbing with me, some are on other paths and we are just meeting either by accident or because this climb was more interesting to them. Some people don’t appreciate how far we’ve climbed, how much effort we had to give to get here.</p>
-<p>I’m a little tired of climbing. I’d like to set up camp on this part of the hill, but I have wound up coupling my livelihood to climbing. I pay bills by climbing, and sometimes I need to climb hills I don’t really like, or am not qualified to climb. That really drains my energy for the main climb, making me want to rest even more.</p>
-<p>The inability (or perhaps, desire to avoid) rest has made me irritable. When people ask me questions about climbing, I get short with them. I think I know a lot about climbing and am unable to be humble when someone shows me they are slightly higher on the hill than I am.</p>
-<p>Some days, I don’t climb at all. But I think to myself, if I am not a climber then who am I?</p>
-<p>I’ve learned a lot from climbing, but the remainder of the hill (should it ever end) is steeper. It might be time to find another hill, and bring the experience I’ve made on this one to a new path. New rocks, new gullies. Not sure when, but hopefully soon.</p>
-
-
-
- ]]></description>
-  <category>Misc</category>
-  <category>Career</category>
-  <guid>https://dpananos.github.io/posts/2025-10-15-hills/</guid>
-  <pubDate>Wed, 15 Oct 2025 04:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>

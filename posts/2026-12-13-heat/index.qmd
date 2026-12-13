@@ -1,0 +1,505 @@
+---
+title: "heat"
+date: 2026-12-13
+code-fold: false
+echo: false
+fig-cap-location: top
+categories: []
+number-sections: false
+draft: false
+cache: false
+---
+
+```{r}
+#| label: setup
+library(ggplot2)
+
+# one style for every ggplot2 figure: minimal theme, centred bold titles, black lines
+theme_set(
+  theme_minimal(base_size = 12) +
+    theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+)
+update_geom_defaults("line", aes(colour = "black"))
+```
+
+## Newton's Law of Cooling
+
+TJ,
+
+[Non-linear regression is a perfectly acceptable way to model that data](https://bsky.app/profile/tjmahr.com/post/3n4iucnmltc24).  That said, we have prior information in the form of _physics_ that we can leverage to get an idea of what the conditional expectation should look like.
+
+Newton's law of cooling states that the instantaneous rate of change in temperature is proportional to the difference in temperature between an object and its environment. As an ordinary differential equation (ODE)
+
+$$ \dfrac{dT(t)}{dt} = k(T_e-T) \>, \quad T(0) = T_0 $$
+
+This ODE should make sense; if the current temperature, $T$, is lower than the environment's temperature, $T_e$, then $dT/dt>0$ and the temperature will increase (a similar argument can be made for cooling when $T_e<T$).  The parameter $k$, with units 1/time, is a heat transfer rate constant and exists only to account for different media conducting heat differently; some things heat and cool faster than others.  We can, as applied mathematicians often do, **non-dimensionalize** our ODE to look at the qualitative behaviour of the solution. Let $\tau = k t$ be a non-dimensional time, and let $y$ be a non-dimensional temperature, defined as the fraction of the initial temperature gap that remains, so that it starts at 1 and decays to 0:
+
+$$ y(\tau) = \dfrac{T_e - T(t)}{T_e - T_0} \>, \quad \text{i.e.} \quad T(t) = T_e - (T_e - T_0)\, y(k t) \>. $$
+
+Differentiating with the chain rule, and using $d\tau/dt = k$, gives
+
+$$ \dfrac{dT}{dt} = -(T_e - T_0) \dfrac{d\tau}{dt}\dfrac{dy}{d\tau} = -k (T_e - T_0) \dfrac{dy}{d\tau} \>. $$
+
+The right-hand side of the ODE is
+
+$$ k(T_e - T) = k(T_e - T_0)\, y \>. $$
+
+Equating the two, the factor $k(T_e - T_0)$ cancels from both sides, leaving the non-dimensional ODE
+
+$$ \dfrac{dy}{d\tau} = -y \>, \quad y(0) = 1 \>. $$
+
+Neither $k$, $T_0$, nor $T_e$ appear anymore. Every cooling (or heating) curve is the same curve, just stretched in time by $1/k$ and in temperature by $T_e - T_0$.  This is perhaps the simplest ODE to solve, and even if you've never heard of variation of parameters, integrating factors, or the Wronskian, you can probably guess that
+
+$$ y(\tau) = \exp(-\tau) \>. $$
+
+```{r}
+#| label: ode-solution
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| fig-cap: 'The solution $y(\tau) = e^{-\tau}$ of the non-dimensional ODE from Newton''s law of cooling. The vertical axis is $y = (T_e - T)/(T_e - T_0)$, the fraction of the initial temperature gap that remains, and the horizontal axis is $\tau = kt$. The curve is drawn until $y = 0.01$.'
+data.frame(tau = seq(0, -log(0.01), by = 0.01)) |>
+  transform(y = exp(-tau)) |>
+  ggplot(aes(tau, y)) +
+  geom_line() +
+  labs(
+    title = "Heating/Cooling Profile\nAccording to Newton's Law of Cooling",
+    x = expression(tau == k * t),
+    y = expression(y == frac(T[e] - T, T[e] - T[0]))
+  )
+```
+
+But wait; something is wrong.  Your data show that the ham you're heating does not start heating immediately, whereas the solution to the ODE shows that the temperature starts changing immediately.  What is the problem here?
+
+As physicists do, assume your ham is a homogeneous sphere.  The heat must diffuse from the exterior to the interior (where I assume your probe was).  Our model above is probably good for the bit of ham which is $dx$ inwards from the exterior, but not a general model of how the ham will heat.
+
+For that, we will need to talk about PDEs, but we will see we can leverage the ham's symmetry to greatly simplify the problem.
+
+
+## The Heat Equation on a Homogeneous Sphere
+
+We have assumed that the ham is a homogeneous sphere.  I will also assume:
+
+* Your ham was stored in the fridge long enough to come to a uniform temperature, $T_0$, throughout the ham.
+
+* Your oven is stable: its temperature is held at $T_e$ everywhere, with no hot or cold spots.
+
+* Your probe is of length $R$, which also happens to be the radius of the ham, so that the probe's tip is at the center of the ham.
+
+* For fun, I will assume your probe also has sensors along the probe, not just at the tip.
+
+Let's start with the heat equation as a partial differential equation (PDE).  The heat equation is
+
+$$ \dfrac{\partial T(\mathbf{x}, t)}{\partial t} = \alpha \nabla^2 T(\mathbf{x}, t) = \alpha \sum_{j} \dfrac{\partial^2 T}{\partial x_j^2} \>.$$
+
+I'm skipping _a lot_ of physics here, but if you stare hard enough you can convince yourself that the rate of change in temperature at the point $\mathbf{x}$ in the ham at time $t$ is proportional to the curvature of $T(\mathbf{x}, t)$; when the curvature is low, the temperature at $\mathbf{x}$ is close to the average of its surroundings, so the heat flowing in balances the heat flowing out and the temperature at $\mathbf{x}$ barely changes.  The initial boundary value problem can thus be stated as
+
+$$
+\begin{aligned}
+\dfrac{\partial T(\mathbf{x}, t)}{\partial t} &= \alpha \nabla^2 T(\mathbf{x}, t) \>, \quad \lVert \mathbf{x} \rVert < R \\
+T(\mathbf{x}, 0) &= T_0 \>, \\
+T(\mathbf{x}, t) &= T_e \>, \quad \lVert \mathbf{x} \rVert = R \>.
+\end{aligned}
+$$
+
+Since we're doing this on a sphere, we may be tempted to convert the PDE into spherical coordinates and try to solve it in that coordinate system. However, because we have assumed that the ham is a sphere, and a homogeneous sphere at that, we can make a great number of simplifications due to the sphere's symmetry.
+
+First, the sphere implies rotational symmetry, and it is straightforward to prove that if $T(\mathbf{x}, t)$ is a solution to the heat equation then so too is $T(Q\mathbf{x}, t)$ for rotation matrices $Q$ (which have the property that $Q^{\top}Q = I$; see the proof below).
+
+::: {.callout-note collapse="true"}
+## Proof: the heat equation is rotationally symmetric
+
+Let $Q$ be a rotation matrix, so $Q^{\top}Q = I$ (and hence $QQ^{\top} = I$), and suppose $T(\mathbf{x}, t)$ solves the heat equation
+
+$$ \dfrac{\partial T}{\partial t} = \alpha \nabla^2 T \>, $$
+
+where $\nabla^2 T = \nabla \cdot \nabla T = \text{tr}\left(\nabla \nabla^{\top} T\right)$ is the trace of the Hessian matrix of $T$.
+
+Define the rotated function $u(\mathbf{x}, t) = T(Q\mathbf{x}, t)$.  We will show that $u$ also solves the heat equation.
+
+**Time derivative.**  $Q$ does not depend on $t$, so
+
+$$ \dfrac{\partial u}{\partial t}(\mathbf{x}, t) = \dfrac{\partial T}{\partial t}(Q\mathbf{x}, t) \>. $$
+
+**Spatial derivatives.**  The map $\mathbf{x} \mapsto Q\mathbf{x}$ is linear with Jacobian $Q$, so by the chain rule the gradient of $u$ is
+
+$$ \nabla u(\mathbf{x}, t) = Q^{\top} \left(\nabla T\right)(Q\mathbf{x}, t) \>. $$
+
+Applying the chain rule a second time, the Hessian of $u$ is
+
+$$ \nabla \nabla^{\top} u(\mathbf{x}, t) = Q^{\top} \left(\nabla \nabla^{\top} T\right)(Q\mathbf{x}, t)\, Q \>. $$
+
+The Laplacian is the trace of the Hessian.  Using the cyclic property of the trace, $\text{tr}(AB) = \text{tr}(BA)$, and $QQ^{\top} = I$,
+
+$$ \nabla^2 u(\mathbf{x}, t) = \text{tr}\left(Q^{\top} \left(\nabla \nabla^{\top} T\right)(Q\mathbf{x}, t)\, Q\right) = \text{tr}\left(\left(\nabla \nabla^{\top} T\right)(Q\mathbf{x}, t)\, QQ^{\top}\right) = \nabla^2 T(Q\mathbf{x}, t) \>. $$
+
+**Putting it together.**
+
+$$ \dfrac{\partial u}{\partial t}(\mathbf{x}, t) = \dfrac{\partial T}{\partial t}(Q\mathbf{x}, t) = \alpha \nabla^2 T(Q\mathbf{x}, t) = \alpha \nabla^2 u(\mathbf{x}, t) \>, $$
+
+so $u$ solves the heat equation.
+
+**Boundary and initial conditions.**  Rotations preserve length, $\lVert Q\mathbf{x} \rVert = \lVert \mathbf{x} \rVert$, so $\mathbf{x}$ is inside the sphere of radius $R$ exactly when $Q\mathbf{x}$ is, and $\mathbf{x}$ is on the surface exactly when $Q\mathbf{x}$ is.  The surface condition ($T = T_e$ for $\lVert\mathbf{x}\rVert = R$) and the initial condition (a uniform $T = T_0$ inside the ham) are the same at every point of the surface and at every point of the interior respectively, so $u$ satisfies them too.
+
+**Conclusion.**  Both $T$ and $u$ solve the same boundary value problem, which has a unique solution, so $u = T$.  That is, $T(Q\mathbf{x}, t) = T(\mathbf{x}, t)$ for every rotation $Q$.  Any two points at the same distance from the center are related by some rotation, so $T$ can only depend on $\mathbf{x}$ through $r = \lVert \mathbf{x} \rVert$:
+
+$$ T(\mathbf{x}, t) = T(r, t) \>. $$
+
+:::
+
+This means we don't need to worry about spherical, or even polar coordinates; we just need to work in terms of the radial coordinate (i.e. position along the probe), $0 \leq r \leq R$.
+
+```{r}
+#| label: ham-cutaway
+#| fig-width: 5
+#| fig-height: 5
+#| fig-align: center
+#| fig-cap: 'A homogeneous ham of radius $R$ with one octant cut away to show the inside: pink meat, a thin layer of fat, and a brown rind under the glazed exterior. The red line is the probe, which runs along one radius from the center to the surface.'
+
+# ---- view and lighting ----------------------------------------------------
+R <- 1
+theta <- 30
+phi <- 20
+
+par(mar = c(0, 0, 2, 0))
+pm <- persp(
+  x = c(-R, R), y = c(-R, R), z = matrix(0, 2, 2), zlim = c(-R, R),
+  theta = theta, phi = phi, r = 6, scale = FALSE, box = FALSE, border = NA
+)
+
+unit <- function(v) v / sqrt(sum(v^2))
+th <- theta * pi / 180
+ph <- phi * pi / 180
+eye   <- c(sin(th) * cos(ph), -cos(th) * cos(ph), sin(ph))  # origin -> viewer
+light <- unit(c(-0.3, -0.7, 0.8))
+half  <- unit(light + eye)
+
+# project 3d points (one per row) onto the page; bigger depth = closer to the viewer
+project <- function(P) {
+  tr <- cbind(P, 1) %*% pm
+  cbind(x = tr[, 1] / tr[, 4], y = tr[, 2] / tr[, 4], depth = tr[, 3] / tr[, 4])
+}
+
+# ---- colours ----------------------------------------------------------------
+glaze <- "#B86A2E"
+meat  <- "#E6858A"
+fat   <- "#F8E8D4"
+rind  <- "#6E3515"
+
+# lighten/darken a colour by a diffuse term, then add a specular highlight and noise
+shade <- function(col, lambert, spec = 0, noise = 0) {
+  n <- max(length(lambert), length(spec), length(noise), length(col))
+  rgb_col <- col2rgb(rep_len(col, n)) / 255
+  k  <- matrix(rep_len(0.62 + 0.45 * lambert + noise, n), 3, n, byrow = TRUE)
+  sp <- matrix(rep_len(spec, n), 3, n, byrow = TRUE)
+  out <- rgb_col * k + sp
+  out[out > 1] <- 1
+  out[out < 0] <- 0
+  rgb(out[1, ], out[2, ], out[3, ])
+}
+
+set.seed(1)
+
+# ---- outer shell: lat/lon quads, without the removed octant (x > 0, y < 0, z > 0) ----
+in_cut <- function(P) P[, 1] > 0 & P[, 2] < 0 & P[, 3] > 0
+sph <- function(la, lo) cbind(R * cos(la) * cos(lo), R * cos(la) * sin(lo), R * sin(la))
+
+nlat <- 60
+nlon <- 120
+lat <- seq(-pi / 2, pi / 2, length.out = nlat + 1)
+lon <- seq(0, 2 * pi, length.out = nlon + 1)
+g <- expand.grid(i = 1:nlat, j = 1:nlon)
+
+shell_corners <- list(
+  sph(lat[g$i],     lon[g$j]),
+  sph(lat[g$i + 1], lon[g$j]),
+  sph(lat[g$i + 1], lon[g$j + 1]),
+  sph(lat[g$i],     lon[g$j + 1])
+)
+ctr <- Reduce(`+`, shell_corners) / 4
+nrm <- ctr / sqrt(rowSums(ctr^2))
+keep <- as.vector(nrm %*% eye) > 0 & !in_cut(nrm)  # facing us, and not in the cut
+shell_corners <- lapply(shell_corners, function(P) P[keep, ])
+ctr <- ctr[keep, ]
+nrm <- nrm[keep, ]
+
+lam <- pmax(0, as.vector(nrm %*% light))
+spc <- 0.35 * pmax(0, as.vector(nrm %*% half))^25
+# smooth, low-frequency mottling of the glaze rather than per-quad speckle
+mottle <- 0.06 * sin(9 * ctr[, 1] + 4 * ctr[, 3]) * cos(7 * ctr[, 2] - 5 * ctr[, 3]) +
+  0.03 * sin(23 * ctr[, 1] * ctr[, 2] + 11 * ctr[, 3])
+shell <- list(P = shell_corners, col = shade(glaze, lam, spc, mottle))
+
+# ---- cut faces: polar quads on the three planes bounding the removed octant ----
+nr <- 40
+na <- 60
+rr <- seq(0, R, length.out = nr + 1)
+aa <- seq(0, pi / 2, length.out = na + 1)
+h <- expand.grid(i = 1:nr, j = 1:na)
+
+cut_face <- function(map, normal) {
+  corners <- list(
+    map(rr[h$i],     aa[h$j]),
+    map(rr[h$i + 1], aa[h$j]),
+    map(rr[h$i + 1], aa[h$j + 1]),
+    map(rr[h$i],     aa[h$j + 1])
+  )
+  mid <- Reduce(`+`, corners) / 4
+  rad <- sqrt(rowSums(mid^2)) / R
+  # meat in the middle, then a layer of fat, then the rind
+  base <- ifelse(rad > 0.95, rind, ifelse(rad > 0.89, fat, meat))
+  marbling <- 0.05 * sin(18 * mid[, 1] + 7 * mid[, 2]) * cos(15 * mid[, 3] - 5 * mid[, 1])
+  noise <- rnorm(nrow(mid), 0, 0.015) + ifelse(rad <= 0.89, marbling, 0)
+  list(P = corners, col = shade(base, max(0, sum(normal * light)), 0, noise))
+}
+faces <- list(
+  cut_face(function(r, a) cbind(0, -r * cos(a), r * sin(a)), c(1, 0, 0)),   # x = 0 plane
+  cut_face(function(r, a) cbind(r * cos(a), 0, r * sin(a)), c(0, -1, 0)),   # y = 0 plane
+  cut_face(function(r, a) cbind(r * cos(a), -r * sin(a), 0), c(0, 0, 1))    # z = 0 plane
+)
+
+# ---- painter's algorithm: draw the furthest polygons first ------------------
+parts <- c(list(shell), faces)
+screen <- lapply(parts, function(p) lapply(p$P, project))  # part -> corner -> (x, y, depth)
+corner_values <- function(var) {
+  sapply(1:4, function(k) unlist(lapply(screen, function(s) s[[k]][, var])))
+}
+xs <- corner_values("x")
+ys <- corner_values("y")
+depth <- rowMeans(corner_values("depth"))
+cols <- unlist(lapply(parts, function(p) p$col))
+for (m in order(depth)) {
+  polygon(xs[m, ], ys[m, ], col = cols[m], border = cols[m], lwd = 0.5)
+}
+
+# ---- the probe: center to surface, lying on the floor of the cut ---------------
+a <- pi / 4
+pr <- project(rbind(c(0, 0, 0.01), c(R * cos(a), -R * sin(a), 0.01)))
+segments(pr[1, "x"], pr[1, "y"], pr[2, "x"], pr[2, "y"], lwd = 4, col = "firebrick")
+points(pr[, "x"], pr[, "y"], pch = 19, col = "firebrick", cex = 1.2)
+
+title(main = "Your ham, cut open")
+legend("bottomright", legend = "Your probe", col = "firebrick", lwd = 3, pch = 19, bty = "n")
+```
+
+Our initial boundary value problem, after expressing the Laplacian in spherical coordinates and dropping all terms that don't depend on the radius, is
+
+$$
+\begin{aligned}
+\dfrac{\partial T(r, t)}{\partial t} &= \dfrac{\alpha}{r^2} \dfrac{\partial}{\partial r} \left( r^2 \dfrac{\partial T(r, t)}{\partial r} \right) \>, \quad 0 < r < R \\
+T(r, 0) &= T_0 \>, \\
+T(R, t) &= T_e \>, \\
+T(0, t) &< \infty \>.
+\end{aligned}
+$$
+
+As we did before, let's non-dimensionalize this so that terms like the length of the probe, $R$, and the diffusivity, $\alpha$, don't appear.  Assuming $T_0 \neq T_e$, we can non-dimensionalize by letting
+
+$$ y = \dfrac{T_e - T}{T_e - T_0} \>, \quad z = \dfrac{r}{R} \>, \quad \tau = \dfrac{\alpha t}{R^2} \>. $$
+
+The variable $y$ is the same fraction of the initial temperature gap that remains as before: $y = 1$ means "still at the fridge temperature" and $y = 0$ means "in equilibrium with the surface".  The variable $z$ is the fraction of the way from the center to the surface, and $\tau$ is a non-dimensional time.
+
+To substitute, write $T = T_e - (T_e - T_0)\, y(z, \tau)$.  The chain rule, using $\partial \tau / \partial t = \alpha / R^2$, $\partial z / \partial r = 1/R$, and $r = Rz$, gives
+
+$$ \dfrac{\partial T}{\partial t} = -(T_e - T_0) \dfrac{\alpha}{R^2} \dfrac{\partial y}{\partial \tau} \>, \qquad \dfrac{\alpha}{r^2} \dfrac{\partial}{\partial r} \left( r^2 \dfrac{\partial T}{\partial r} \right) = -(T_e - T_0) \dfrac{\alpha}{R^2} \dfrac{1}{z^2} \dfrac{\partial}{\partial z} \left( z^2 \dfrac{\partial y}{\partial z} \right) \>. $$
+
+As with the ODE, the factor $-(T_e - T_0)\,\alpha / R^2$ is common to both sides and cancels.  The initial condition becomes $y(z, 0) = 1$ and the surface condition becomes $y(1, \tau) = 0$, so the non-dimensional problem is
+
+$$
+\begin{aligned}
+\dfrac{\partial y}{\partial \tau} &= \dfrac{1}{z^2} \dfrac{\partial}{\partial z} \left( z^2 \dfrac{\partial y}{\partial z} \right) \>, \quad 0 < z < 1 \>, \ \tau > 0 \\
+y(z, 0) &= 1 \>, \\
+y(1, \tau) &= 0 \>, \\
+y(0, \tau) &< \infty \>.
+\end{aligned}
+$$
+
+Lastly (and I promise we will get to the "meat"[^1] after this), note one last simplification
+
+$$ \dfrac{1}{z^2} \dfrac{\partial}{\partial z} \left( z^2 \dfrac{\partial y}{\partial z} \right) = \dfrac{1}{z} \dfrac{\partial^2}{\partial z^2}\left(z y\right) $$
+
+so letting $u(z, \tau) = z\, y(z, \tau)$ and multiplying the PDE by $z$ turns the problem into the one-dimensional heat equation (namely across the probe)
+
+$$
+\begin{aligned}
+\dfrac{\partial u}{\partial \tau} &= \dfrac{\partial^2 u}{\partial z^2} \>, \quad 0 < z < 1 \>, \ \tau > 0 \\
+u(z, 0) &= z \>, \\
+u(0, \tau) &= u(1, \tau) = 0 \>.
+\end{aligned}
+$$
+
+The troublesome $2/z$ term is gone, and the condition that $y$ stays finite at the center becomes the ordinary boundary condition $u(0, \tau) = 0$.  The solution to this PDE can be found very readily in undergrad texts in PDEs and involves a technique called separation of variables.  I won't go over this here, but you can read what Claude wrote in the section below to convince yourself that the solution is the series that follows it.
+
+::: {.callout-note collapse="true"}
+## Derivation: separation of variables and eigenfunctions
+
+**Separate variables.**  Look for solutions of the PDE and the boundary conditions of the form $u(z, \tau) = X(z)\, G(\tau)$.  Substituting into $u_\tau = u_{zz}$ gives
+
+$$ \dfrac{G'(\tau)}{G(\tau)} = \dfrac{X''(z)}{X(z)} \>. $$
+
+The left side depends only on $\tau$ and the right side only on $z$, so both must equal a constant, which we write as $-\lambda$.  This splits the PDE into two ODEs,
+
+$$ X'' + \lambda X = 0 \>, \quad X(0) = X(1) = 0 \>, \qquad\qquad G' = -\lambda G \>. $$
+
+**Find the eigenfunctions.**  The problem for $X$ is an eigenvalue problem, and we need nontrivial solutions.
+
+* If $\lambda = 0$, then $X = a + bz$, and $X(0) = X(1) = 0$ forces $a = b = 0$.
+* If $\lambda = -\mu^2 < 0$, then $X = a\cosh(\mu z) + b\sinh(\mu z)$.  $X(0) = 0$ gives $a = 0$ and $X(1) = 0$ gives $b \sinh \mu = 0$, so $b = 0$.
+* If $\lambda = \omega^2 > 0$, then $X = a\cos(\omega z) + b\sin(\omega z)$.  $X(0) = 0$ gives $a = 0$, and $X(1) = b \sin\omega = 0$ has a nontrivial solution only when $\omega = n\pi$ for $n = 1, 2, \ldots$
+
+So the eigenvalues and eigenfunctions are
+
+$$ \lambda_n = n^2\pi^2 \>, \qquad X_n(z) = \sin(n\pi z) \>, \qquad G_n(\tau) = e^{-n^2\pi^2\tau} \>, \qquad n = 1, 2, \ldots $$
+
+**Superpose.**  The PDE and the boundary conditions are linear, so any sum of these solutions is also a solution,
+
+$$ u(z, \tau) = \sum_{n=1}^{\infty} b_n \sin(n\pi z)\, e^{-n^2\pi^2\tau} \>. $$
+
+**Match the initial condition.**  At $\tau = 0$ we need $u(z, 0) = z$, so the $b_n$ are the Fourier sine coefficients of $z$ on $(0, 1)$.  The eigenfunctions are orthogonal, $\int_0^1 \sin(n\pi z)\sin(m\pi z)\, dz = \tfrac{1}{2}\delta_{nm}$, so multiplying by $\sin(m\pi z)$ and integrating gives
+
+$$ b_n = 2\int_0^1 z \sin(n\pi z)\, dz \>. $$
+
+Integrating by parts,
+
+$$ \int_0^1 z \sin(n\pi z)\, dz = \left[-\dfrac{z\cos(n\pi z)}{n\pi}\right]_0^1 + \dfrac{1}{n\pi}\int_0^1 \cos(n\pi z)\, dz = -\dfrac{(-1)^n}{n\pi} + 0 = \dfrac{(-1)^{n+1}}{n\pi} \>, $$
+
+so that $b_n = \dfrac{2(-1)^{n+1}}{n\pi}$.  Substituting these into the superposition gives the solution below, and dividing by $z$ returns $y(z, \tau) = u(z, \tau) / z$.
+:::
+
+$$ u(z, \tau) = \sum_{n=1}^{\infty} \dfrac{2(-1)^{n+1}}{n\pi} \sin(n\pi z)\, e^{-n^2\pi^2\tau} \>. $$
+
+To get back to the temperature fraction $y$, undo the substitution $u = z\, y$ by dividing by $z$,
+
+$$ y(z, \tau) = \dfrac{u(z, \tau)}{z} = \sum_{n=1}^{\infty} \dfrac{2(-1)^{n+1}}{n\pi} \dfrac{\sin(n\pi z)}{z}\, e^{-n^2\pi^2\tau} \>. $$
+
+At the center, $z = 0$, this is $0/0$, so we take the limit instead.  First, take a look at the interactive figure below.  I've sliced your ham in half so you can get an idea of how the temperature changes both radially and in time; drag the slider to move through time.
+
+```{ojs}
+// y(z, tau): the series solution.  At z = 0, sin(n pi z) / (n pi z) -> 1.
+yFraction = function(z, tau, nTerms = 400) {
+  if (tau <= 0) return z < 1 ? 1 : 0;
+  let s = 0;
+  for (let n = 1; n <= nTerms; n++) {
+    const decay = Math.exp(-n * n * Math.PI * Math.PI * tau);
+    if (decay < 1e-14) break;
+    const sinc = z < 1e-9 ? 1 : Math.sin(n * Math.PI * z) / (n * Math.PI * z);
+    s += 2 * (n % 2 === 1 ? 1 : -1) * sinc * decay;
+  }
+  return s;
+}
+```
+
+```{ojs}
+viewof tau = Inputs.range([0, 0.4], {
+  value: 0.03, step: 0.0005, label: "Time, τ = αt/R²", width: 480
+})
+```
+
+```{ojs}
+size = 300  // width of the slice, in pixels
+
+// one persistent canvas, redrawn whenever the slider moves
+sliceCanvas = {
+  const dpr = window.devicePixelRatio || 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = Math.round(size * dpr);
+  canvas.style.width = canvas.style.height = size + "px";
+  return canvas;
+}
+```
+
+```{ojs}
+{
+  const canvas = sliceCanvas, ctx = canvas.getContext("2d");
+  const W = canvas.width, c = W / 2, rad = 0.94 * c, scale = W / size;
+
+  // the solution only depends on the radius, so evaluate it once on a fine radial grid
+  const M = 600;
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const colours = Array.from({length: M + 1}, (_, k) =>
+    d3.rgb(d3.interpolateRdYlBu(clamp01(yFraction(k / M, tau)))));
+
+  const img = ctx.createImageData(W, W);
+  for (let j = 0; j < W; j++) {
+    for (let i = 0; i < W; i++) {
+      const r = Math.hypot(i + 0.5 - c, j + 0.5 - c) / rad;
+      if (r > 1) continue;
+      const col = colours[Math.round(r * M)], p = 4 * (j * W + i);
+      img.data[p] = col.r; img.data[p + 1] = col.g; img.data[p + 2] = col.b; img.data[p + 3] = 255;
+    }
+  }
+  ctx.clearRect(0, 0, W, W);
+  ctx.putImageData(img, 0, 0);
+
+  // outline of the ham, and the probe from the center to the surface
+  ctx.lineWidth = 2 * scale;
+  ctx.strokeStyle = "#6E3515";
+  ctx.beginPath(); ctx.arc(c, c, rad, 0, 2 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = "firebrick"; ctx.lineWidth = 4 * scale;
+  ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + rad, c); ctx.stroke();
+  ctx.fillStyle = "firebrick";
+  ctx.beginPath(); ctx.arc(c, c, 5 * scale, 0, 2 * Math.PI); ctx.fill();
+
+  // temperature fraction along the probe, from the center (z = 0) to the surface (z = 1)
+  const tip = {z: 0, y: yFraction(0, tau)};
+  const along = Array.from({length: 201}, (_, k) => ({z: k / 200, y: yFraction(k / 200, tau)}));
+  const profile = Plot.plot({
+    width: size + 40, height: size, marginLeft: 50,
+    x: {label: "z = r / R →", domain: [0, 1]},
+    y: {label: "↑ y(z, τ)", domain: [0, 1], grid: true},
+    marks: [
+      Plot.line(along, {x: "z", y: "y", stroke: "firebrick", strokeWidth: 2}),
+      Plot.dot([tip], {x: "z", y: "y", fill: "firebrick", r: 5}),
+      Plot.text([tip], {x: "z", y: "y", text: d => `tip: ${d.y.toFixed(3)}`, dx: 8, dy: -10, textAnchor: "start"})
+    ]
+  });
+  const legend = Plot.legend({color: {type: "linear", scheme: "rdylbu", domain: [0, 1], label: "y"}, width: 240});
+
+  return html`<figure style="text-align:center; margin:1rem 0">
+    <figcaption style="margin-bottom:0.5rem">Cross-section through the center of the ham (left) and the temperature fraction y(z, τ) along the probe (right) at τ = ${tau.toFixed(3)}. Blue is still at the fridge temperature (y = 1) and red has reached the oven temperature (y = 0). The red line is the probe, and the dot on the curve marks its tip, at the center of the ham.</figcaption>
+    <div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; justify-content:center">
+      <div>${canvas}<div style="text-align:center">${legend}</div></div>
+      <div>${profile}</div>
+    </div>
+  </figure>`;
+}
+```
+
+Back to your original problem.  Assuming that the tip of the probe is in the center, we want an expression for $y(0, \tau)$ so you can model how your ham heats up over time.  Again, taking the limit as $z \to 0$, we find that $\sin(n \pi z) / z \to n\pi$ meaning an expression for $y(0, \tau)$ is
+
+$$ y(0, \tau) = \sum_{n=1}^\infty  2(-1)^{n+1} e^{-n^2\pi^2\tau} \>. $$
+
+Below, I plot the first 200 terms of the solution, which now has that characteristic pause at the initial temperature that our ODE above lacked.
+
+```{r}
+#| label: core-temperature
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| fig-cap: 'The temperature fraction at the center of the ham (the tip of the probe), $y(0, \tau) = \sum_{n=1}^{\infty} 2(-1)^{n+1} e^{-n^2\pi^2\tau}$, computed from the first 200 terms. The series does not converge at $\tau = 0$, so $y(0, 0) = 1$ is set from the initial condition. Unlike the ODE solution, the center stays essentially at its initial temperature for a short time before decaying.'
+# y(0, tau): temperature fraction at the center of the ham (the probe tip)
+y_center <- function(tau, n = 1:200) {
+  vapply(tau, function(s) {
+    if (s == 0) 1 else sum(2 * (-1)^(n + 1) * exp(-n^2 * pi^2 * s))
+  }, numeric(1))
+}
+
+# the solution has essentially decayed to 0 by tau ~ 0.4
+data.frame(tau = seq(0, 0.4, by = 0.001)) |>
+  transform(y = y_center(tau)) |>
+  ggplot(aes(tau, y)) +
+  geom_line() +
+  labs(
+    title = "Temperature at the Tip of the Probe",
+    x = expression(tau == alpha * t / R^2),
+    y = expression(y(0, tau))
+  )
+```
+
+I know you're a Bayesian, so you could very easily do this in Stan if you wanted.  However, remember that $y$ is the _proportion_ of the initial temperature gap left, so to fit your data you would need to convert back to temperature scale.  Undoing the non-dimensionalization, $T = T_e - (T_e - T_0)\, y$ with $\tau = \alpha t / R^2$, the temperature at the tip of your probe is
+
+$$ T(0, t) = T_e - (T_e - T_0) \sum_{n=1}^{\infty} 2(-1)^{n+1} \exp\left(-\dfrac{n^2\pi^2\alpha t}{R^2}\right) \>. $$
+
+You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, $\alpha$.
+
+[^1]: hehe
