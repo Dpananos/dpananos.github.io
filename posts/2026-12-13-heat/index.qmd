@@ -12,7 +12,11 @@ cache: false
 
 ```{r}
 #| label: setup
+library(dplyr)
+library(readr)
+library(lubridate)
 library(ggplot2)
+library(stanli)
 
 # one style for every ggplot2 figure: minimal theme, centred bold titles, black lines
 theme_set(
@@ -20,6 +24,17 @@ theme_set(
     theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 )
 update_geom_defaults("line", aes(colour = "black"))
+
+# Find a file that lives next to this post.  knitr runs chunks from the post's folder, but an
+# interactive session (say, running a chunk in Positron) usually starts in the project root.
+post_file <- function(name) {
+  candidates <- c(name, file.path("posts", "2026-12-13-heat", name))
+  found <- candidates[file.exists(candidates)]
+  if (length(found) == 0) {
+    stop("Could not find ", name, ", looked in: ", paste(candidates, collapse = ", "))
+  }
+  found[[1]]
+}
 ```
 
 ## Newton's Law of Cooling
@@ -608,5 +623,126 @@ where $T_0$ is the initial temperature of the ham, $T_e$ is the temperature of t
 $$ T(0, t) \approx T_e - (T_e - T_0) \left[ 2\exp\left(-\dfrac{\pi^2\alpha t}{R^2}\right) - 2\exp\left(-\dfrac{4\pi^2\alpha t}{R^2}\right) \right] \>, $$
 
 are already very close.
+
+## Fitting Your Ham
+
+Now to the data you shared.  The model has one physics parameter, $\kappa = \alpha / R^2$ (per minute), plus the initial temperature of the ham, $T_0$, the temperature the surface is held at, $T_e$, and the noise in the probe, $\sigma$.  Your notes say the ham cooked at 325°F until it "hit 210", and then you turned the oven up to 425°F.  The probe never read more than 138°F, so that can't be a temperature, and I take it to mean row 210 of the file, which is 58 minutes into the recording.  
+
+I fit the model in Stan with stanli, twice.  In the first fit, the surface of the ham is held at the oven temperature, $T_e = 325$°F.  In the second, I let the data estimate $T_e$.  You can see parameter estimates for each model below in the table.
+
+::: {.callout-note collapse="true"}
+## Code: the Stan model and the stanli fit
+
+```{r}
+#| label: ham-stan-code
+#| output: asis
+cat("```stan\n", paste(readLines(post_file("ham.stan")), collapse = "\n"), "\n```\n", sep = "")
+```
+
+```{r}
+#| label: ham-fit
+#| echo: true
+#| output: false
+# probe readings from https://gist.github.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e
+url <- "https://gist.githubusercontent.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e/raw/708ec1e454ae648139aefa97b279924a1e30071b/temps.csv"
+temps <- read_csv(url, col_names = c("stamp", "temp"), skip = 1, na = "--", show_col_types = FALSE) |>
+  mutate(
+    time = mdy_hms(stamp),
+    minutes = as.numeric(difftime(time, min(time[!is.na(temp)]), units = "mins"))
+  )
+
+# The notes say the ham cooked at 325 F "until it hit 210", after which the oven went up to 425 F.
+# We take that to mean row 210 of the file, so only the readings up to then have a constant oven.
+oven_change <- temps$minutes[210]
+heating <- filter(temps, !is.na(temp), minutes <= oven_change)
+grid <- seq(0, ceiling(oven_change), by = 1)  # times at which to draw the fitted curve
+
+fit_model <- function(Te_sd) {
+  stan_data <- list(
+    N = nrow(heating), time = heating$minutes, temp = heating$temp,
+    T0_mean = 35, T0_sd = 2,           # the probe read 35-36 F before anything happened
+    Te_mean = 325, Te_sd = Te_sd,      # the oven was set to 325 F
+    N_grid = length(grid), time_grid = grid
+  )
+  m <- stanli_model(file = post_file("ham.stan"), data = stan_data)
+  sample_model(m, chains = 4, parallel_chains = 4, warmup = 1000, samples = 1000, seed = 1, delta = 0.95, refresh = 0)
+}
+
+fit_oven <- fit_model(Te_sd = 0.01)  # surface held at the oven temperature
+fit_free <- fit_model(Te_sd = 100)   # surface temperature estimated from the data
+
+# make sure both fits sampled cleanly: no divergences, R-hat, or ESS problems
+sampled_cleanly <- vapply(list(fit_oven, fit_free), function(fit) {
+  report <- NULL
+  capture.output(report <- stanli_diagnose(fit))
+  grepl("No problems detected", report)
+}, logical(1))
+stopifnot(sampled_cleanly)
+```
+:::
+
+```{r}
+#| label: ham-fit-summary
+#| tbl-cap: 'Posterior means and 90% credible intervals for the two fits. $\kappa = \alpha / R^2$ is per minute, and the temperatures are in °F.'
+summarise_fit <- function(fit, label) {
+  posterior::summarise_draws(stanli::as_draws_array(fit), mean, ~posterior::quantile2(.x, c(0.05, 0.95))) |>
+    filter(variable %in% c("kappa", "T0", "Te", "sigma")) |>
+    slice(match(c("kappa", "T0", "Te", "sigma"), variable)) |>
+    mutate(model = label, .before = 1)
+}
+labels <- c(oven = "Surface fixed at 325°F", free = "Surface temperature estimated")
+sm <- rbind(summarise_fit(fit_oven, labels[["oven"]]), summarise_fit(fit_free, labels[["free"]]))
+pick <- function(model, var) sm[sm$model == labels[[model]] & sm$variable == var, ]
+sci <- function(x) {
+  e <- floor(log10(x))
+  sprintf("%.2f \\times 10^{%d}", x / 10^e, e)
+}
+tau_half <- uniroot(function(tau) y_center(tau) - 0.5, c(0.05, 0.5))$root  # y(0, tau) = 1/2
+
+sm |>
+  mutate(
+    variable = recode(variable, kappa = "κ = α/R² (per minute)", T0 = "T₀ (°F)", Te = "Tₑ (°F)", sigma = "σ (°F)"),
+    across(c(mean, q5, q95), ~ formatC(.x, digits = 3, format = "g"))
+  ) |>
+  knitr::kable(col.names = c("Model", "Parameter", "Mean", "5%", "95%"), align = "llrrr")
+```
+
+
+```{r}
+#| label: ham-fit-plot
+#| fig-width: 6
+#| fig-height: 7
+#| fig-align: center
+#| fig-cap: 'The probe temperature up to row 210 of the data, 58 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, $T(0, t)$, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.'
+# posterior mean of the fitted curve, and the 90% posterior predictive interval for a new reading
+curve_summary <- function(fit, label) {
+  draws <- posterior::as_draws_matrix(stanli::as_draws_array(fit))
+  mu <- draws[, paste0("mu_grid[", seq_along(grid), "]")]
+  y_rep <- draws[, paste0("y_grid_rep[", seq_along(grid), "]")]
+  data.frame(
+    minutes = grid, model = label,
+    mean = colMeans(mu), lo = apply(y_rep, 2, quantile, 0.05), hi = apply(y_rep, 2, quantile, 0.95)
+  )
+}
+fitted <- rbind(curve_summary(fit_oven, labels[["oven"]]), curve_summary(fit_free, labels[["free"]]))
+fitted$model <- factor(fitted$model, levels = labels)
+
+# the share of the probe readings that fall inside the 90% predictive interval
+coverage <- vapply(labels, function(label) {
+  band <- fitted[fitted$model == label, ]
+  mean(
+    heating$temp >= approx(band$minutes, band$lo, heating$minutes)$y &
+      heating$temp <= approx(band$minutes, band$hi, heating$minutes)$y
+  )
+}, numeric(1))
+
+ggplot() +
+  geom_ribbon(data = fitted, aes(minutes, ymin = lo, ymax = hi), fill = "lightblue") +
+  geom_point(data = heating, aes(minutes, temp), colour = "grey40", size = 0.8) +
+  geom_line(data = fitted, aes(minutes, mean)) +
+  facet_wrap(vars(model), ncol = 1) +
+  labs(title = "Ham Probe Temperature", x = "Minutes", y = "Temperature (°F)")
+```
+
 
 [^1]: hehe
