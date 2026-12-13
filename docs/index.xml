@@ -1560,6 +1560,44 @@ font-style: inherit;">;</span></span>
 <p>I know you’re a Bayesian, so you could very easily do this in Stan if you wanted. However, remember that <img src="https://latex.codecogs.com/png.latex?y"> is the <em>proportion</em> of the initial temperature gap left, so to fit your data you would need to convert back to temperature scale. Undoing the non-dimensionalization, <img src="https://latex.codecogs.com/png.latex?T%20=%20T_e%20-%20(T_e%20-%20T_0)%5C,%20y"> with <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20%5Calpha%20t%20/%20R%5E2">, the temperature at the tip of your probe is</p>
 <p><img src="https://latex.codecogs.com/png.latex?%20T(0,%20t)%20=%20T_e%20-%20(T_e%20-%20T_0)%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%202(-1)%5E%7Bn+1%7D%20%5Cexp%5Cleft(-%5Cdfrac%7Bn%5E2%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20%5C%3E.%20"></p>
 <p>You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, <img src="https://latex.codecogs.com/png.latex?%5Calpha">.</p>
+</section>
+<section id="a-stack-of-shells" class="level2">
+<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
+<p>The solution above is a sum of decaying exponentials, which suggests we might not need a PDE at all. Instead, chop the ham into <img src="https://latex.codecogs.com/png.latex?M"> concentric shells (say 200) and give each shell a single temperature. Heat can only move between shells that touch, from hot to cold, at a rate proportional to the area of the surface between them and the difference in their temperatures. The temperature of a shell changes in proportion to how much heat it receives divided by its volume (its heat capacity). The outermost shell is the oven, which is held at <img src="https://latex.codecogs.com/png.latex?y%20=%200"> forever, so the shells inside simply relax towards it.</p>
+<p>Let <img src="https://latex.codecogs.com/png.latex?y_k(%5Ctau)"> be the temperature fraction of shell <img src="https://latex.codecogs.com/png.latex?k%20=%200,%201,%20%5Cldots,%20M%20-%201">, centered at <img src="https://latex.codecogs.com/png.latex?z_k%20=%20k%20h"> with thickness <img src="https://latex.codecogs.com/png.latex?h%20=%201/M"> (shell <img src="https://latex.codecogs.com/png.latex?0"> is a small ball at the center). The faces of shell <img src="https://latex.codecogs.com/png.latex?k"> are at <img src="https://latex.codecogs.com/png.latex?z_%7Bk%20%5Cpm%201/2%7D%20=%20(k%20%5Cpm%20%5Ctfrac%7B1%7D%7B2%7D)%20h">, and balancing the heat through the two faces against the change in heat content gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7Bd%20y_k%7D%7Bd%20%5Ctau%7D%20=%20%5Cdfrac%7Bz_%7Bk+1/2%7D%5E2%20%5Cleft(y_%7Bk+1%7D%20-%20y_k%5Cright)%20-%20z_%7Bk-1/2%7D%5E2%20%5Cleft(y_k%20-%20y_%7Bk-1%7D%5Cright)%7D%7Bh%5C,%20V_k%7D%20%5C%3E,%20%5Cqquad%20V_k%20=%20%5Cdfrac%7Bz_%7Bk+1/2%7D%5E3%20-%20z_%7Bk-1/2%7D%5E3%7D%7B3%7D%20%5C%3E,%20"></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?y_M%20=%200"> for the oven, and <img src="https://latex.codecogs.com/png.latex?d%20y_0%20/%20d%5Ctau%20=%206%20(y_1%20-%20y_0)%20/%20h%5E2"> for the center since it has no inner face. This is a linear system of ODEs, <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D'%20=%20A%20%5Cmathbf%7By%7D"> with <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D(0)%20=%20%5Cmathbf%7B1%7D">, where <img src="https://latex.codecogs.com/png.latex?A"> is a tridiagonal matrix, so the solution is a matrix exponential</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cmathbf%7By%7D(%5Ctau)%20=%20%5Cexp%5Cleft(A%20%5Ctau%5Cright)%20%5Cmathbf%7B1%7D%20%5C%3E.%20"></p>
+<p>The figure below compares the center shell, <img src="https://latex.codecogs.com/png.latex?y_0(%5Ctau)">, to the series solution.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The temperature fraction at the center of the ham, <img src="https://latex.codecogs.com/png.latex?y(0,%20%5Ctau)">, from the series solution (black) and from a stack of 200 shells solved with a matrix exponential (light blue). The curves nearly coincide, so the black series curve is drawn on top of a wider light blue line.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/shell-model-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The shell model is just the PDE discretized in space, so we expect it to converge to the series as the shells get thinner. The largest disagreement is around <img src="https://latex.codecogs.com/png.latex?%5Ctau%20%5Capprox%200.06">, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The absolute difference between the shell model and the series solution at the center of the ham, for 25, 50, 100, and 200 shells. The vertical axis is shared across panels, and the error shrinks by about a factor of four each time the number of shells doubles.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/shell-error-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-temperature-at-the-tip-of-your-probe" class="level2">
+<h2 class="anchored" data-anchor-id="the-temperature-at-the-tip-of-your-probe">The Temperature at the Tip of Your Probe</h2>
+<p>Putting it all together, the temperature at the center of the ham, where the tip of your probe sits, as a function of time is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20T(0,%20t)%20=%20T_e%20-%20(T_e%20-%20T_0)%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%202(-1)%5E%7Bn+1%7D%20%5Cexp%5Cleft(-%5Cdfrac%7Bn%5E2%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20%5C%3E,%20"></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?T_0"> is the initial temperature of the ham, <img src="https://latex.codecogs.com/png.latex?T_e"> is the temperature of the oven, <img src="https://latex.codecogs.com/png.latex?R"> is the radius of the ham, and <img src="https://latex.codecogs.com/png.latex?%5Calpha"> is its thermal diffusivity. In practice you truncate the sum. A few hundred terms is plenty unless <img src="https://latex.codecogs.com/png.latex?%5Calpha%20t%20/%20R%5E2"> is tiny, and once <img src="https://latex.codecogs.com/png.latex?%5Calpha%20t%20/%20R%5E2%20%5Cgtrsim%200.1"> the first two terms alone,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20T(0,%20t)%20%5Capprox%20T_e%20-%20(T_e%20-%20T_0)%20%5Cleft%5B%202%5Cexp%5Cleft(-%5Cdfrac%7B%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20-%202%5Cexp%5Cleft(-%5Cdfrac%7B4%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20%5Cright%5D%20%5C%3E,%20"></p>
+<p>are already very close.</p>
 
 
 </section>

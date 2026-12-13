@@ -250,6 +250,8 @@ window.Quarto = {
   <ul>
   <li><a href="#newtons-law-of-cooling" id="toc-newtons-law-of-cooling" class="nav-link active" data-scroll-target="#newtons-law-of-cooling">Newton’s Law of Cooling</a></li>
   <li><a href="#the-heat-equation-on-a-homogeneous-sphere" id="toc-the-heat-equation-on-a-homogeneous-sphere" class="nav-link" data-scroll-target="#the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</a></li>
+  <li><a href="#a-stack-of-shells" id="toc-a-stack-of-shells" class="nav-link" data-scroll-target="#a-stack-of-shells">A Stack of Shells</a></li>
+  <li><a href="#the-temperature-at-the-tip-of-your-probe" id="toc-the-temperature-at-the-tip-of-your-probe" class="nav-link" data-scroll-target="#the-temperature-at-the-tip-of-your-probe">The Temperature at the Tip of Your Probe</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Dpananos/dpananos.github.io/edit/main/posts/2026-12-13-heat/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Dpananos/dpananos.github.io/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -559,6 +561,44 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <p>I know you’re a Bayesian, so you could very easily do this in Stan if you wanted. However, remember that <span class="math inline">\(y\)</span> is the <em>proportion</em> of the initial temperature gap left, so to fit your data you would need to convert back to temperature scale. Undoing the non-dimensionalization, <span class="math inline">\(T = T_e - (T_e - T_0)\, y\)</span> with <span class="math inline">\(\tau = \alpha t / R^2\)</span>, the temperature at the tip of your probe is</p>
 <p><span class="math display">\[ T(0, t) = T_e - (T_e - T_0) \sum_{n=1}^{\infty} 2(-1)^{n+1} \exp\left(-\dfrac{n^2\pi^2\alpha t}{R^2}\right) \&gt;. \]</span></p>
 <p>You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, <span class="math inline">\(\alpha\)</span>.</p>
+</section>
+<section id="a-stack-of-shells" class="level2">
+<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
+<p>The solution above is a sum of decaying exponentials, which suggests we might not need a PDE at all. Instead, chop the ham into <span class="math inline">\(M\)</span> concentric shells (say 200) and give each shell a single temperature. Heat can only move between shells that touch, from hot to cold, at a rate proportional to the area of the surface between them and the difference in their temperatures. The temperature of a shell changes in proportion to how much heat it receives divided by its volume (its heat capacity). The outermost shell is the oven, which is held at <span class="math inline">\(y = 0\)</span> forever, so the shells inside simply relax towards it.</p>
+<p>Let <span class="math inline">\(y_k(\tau)\)</span> be the temperature fraction of shell <span class="math inline">\(k = 0, 1, \ldots, M - 1\)</span>, centered at <span class="math inline">\(z_k = k h\)</span> with thickness <span class="math inline">\(h = 1/M\)</span> (shell <span class="math inline">\(0\)</span> is a small ball at the center). The faces of shell <span class="math inline">\(k\)</span> are at <span class="math inline">\(z_{k \pm 1/2} = (k \pm \tfrac{1}{2}) h\)</span>, and balancing the heat through the two faces against the change in heat content gives</p>
+<p><span class="math display">\[ \dfrac{d y_k}{d \tau} = \dfrac{z_{k+1/2}^2 \left(y_{k+1} - y_k\right) - z_{k-1/2}^2 \left(y_k - y_{k-1}\right)}{h\, V_k} \&gt;, \qquad V_k = \dfrac{z_{k+1/2}^3 - z_{k-1/2}^3}{3} \&gt;, \]</span></p>
+<p>with <span class="math inline">\(y_M = 0\)</span> for the oven, and <span class="math inline">\(d y_0 / d\tau = 6 (y_1 - y_0) / h^2\)</span> for the center since it has no inner face. This is a linear system of ODEs, <span class="math inline">\(\mathbf{y}' = A \mathbf{y}\)</span> with <span class="math inline">\(\mathbf{y}(0) = \mathbf{1}\)</span>, where <span class="math inline">\(A\)</span> is a tridiagonal matrix, so the solution is a matrix exponential</p>
+<p><span class="math display">\[ \mathbf{y}(\tau) = \exp\left(A \tau\right) \mathbf{1} \&gt;. \]</span></p>
+<p>The figure below compares the center shell, <span class="math inline">\(y_0(\tau)\)</span>, to the series solution.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The temperature fraction at the center of the ham, <span class="math inline">\(y(0, \tau)\)</span>, from the series solution (black) and from a stack of 200 shells solved with a matrix exponential (light blue). The curves nearly coincide, so the black series curve is drawn on top of a wider light blue line.</figcaption>
+<p><img src="index_files/figure-html/shell-model-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The shell model is just the PDE discretized in space, so we expect it to converge to the series as the shells get thinner. The largest disagreement is around <span class="math inline">\(\tau \approx 0.06\)</span>, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The absolute difference between the shell model and the series solution at the center of the ham, for 25, 50, 100, and 200 shells. The vertical axis is shared across panels, and the error shrinks by about a factor of four each time the number of shells doubles.</figcaption>
+<p><img src="index_files/figure-html/shell-error-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-temperature-at-the-tip-of-your-probe" class="level2">
+<h2 class="anchored" data-anchor-id="the-temperature-at-the-tip-of-your-probe">The Temperature at the Tip of Your Probe</h2>
+<p>Putting it all together, the temperature at the center of the ham, where the tip of your probe sits, as a function of time is</p>
+<p><span class="math display">\[ T(0, t) = T_e - (T_e - T_0) \sum_{n=1}^{\infty} 2(-1)^{n+1} \exp\left(-\dfrac{n^2\pi^2\alpha t}{R^2}\right) \&gt;, \]</span></p>
+<p>where <span class="math inline">\(T_0\)</span> is the initial temperature of the ham, <span class="math inline">\(T_e\)</span> is the temperature of the oven, <span class="math inline">\(R\)</span> is the radius of the ham, and <span class="math inline">\(\alpha\)</span> is its thermal diffusivity. In practice you truncate the sum. A few hundred terms is plenty unless <span class="math inline">\(\alpha t / R^2\)</span> is tiny, and once <span class="math inline">\(\alpha t / R^2 \gtrsim 0.1\)</span> the first two terms alone,</p>
+<p><span class="math display">\[ T(0, t) \approx T_e - (T_e - T_0) \left[ 2\exp\left(-\dfrac{\pi^2\alpha t}{R^2}\right) - 2\exp\left(-\dfrac{4\pi^2\alpha t}{R^2}\right) \right] \&gt;, \]</span></p>
+<p>are already very close.</p>
 
 
 </section>
