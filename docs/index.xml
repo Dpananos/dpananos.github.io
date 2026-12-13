@@ -49,10 +49,10 @@
 </div>
 <p>But wait; something is wrong. Your data show that the ham you’re heating does not start heating immediately, whereas the solution to the ODE shows that the temperature starts changing immediately. What is the problem here?</p>
 <p>As physicists do, assume your ham is a homogeneous sphere. The heat must diffuse from the exterior to the interior (where I assume your probe was). Our model above is probably good for the bit of ham which is <img src="https://latex.codecogs.com/png.latex?dx"> inwards from the exterior, but not a general model of how the ham will heat.</p>
-<p>For that, we will need to talk about PDEs, but we will see we can leverage the ham’s symmetry to greatly simplify the problem.</p>
+<p>For that, we need a model of how heat gets from the outside of the ham to the inside. Let’s build the simplest one we can.</p>
 </section>
-<section id="the-heat-equation-on-a-homogeneous-sphere" class="level2">
-<h2 class="anchored" data-anchor-id="the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</h2>
+<section id="a-stack-of-shells" class="level2">
+<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
 <p>We have assumed that the ham is a homogeneous sphere. I will also assume:</p>
 <ul>
 <li><p>Your ham was stored in the fridge long enough to come to a uniform temperature, <img src="https://latex.codecogs.com/png.latex?T_0">, throughout the ham.</p></li>
@@ -60,7 +60,29 @@
 <li><p>Your probe is of length <img src="https://latex.codecogs.com/png.latex?R">, which also happens to be the radius of the ham, so that the probe’s tip is at the center of the ham.</p></li>
 <li><p>For fun, I will assume your probe also has sensors along the probe, not just at the tip.</p></li>
 </ul>
-<p>Let’s start with the heat equation as a partial differential equation (PDE). The heat equation is</p>
+<p>Chop the ham into <img src="https://latex.codecogs.com/png.latex?M"> concentric shells, each one with the same thickness, and give each shell a single temperature. The innermost shell is a small ball at the center of the ham, where the tip of your probe is, and the outermost shell is the oven, which is held at <img src="https://latex.codecogs.com/png.latex?T_e"> forever. Heat can only move between shells that touch, and when it does it follows Newton’s law of cooling again, only now between neighbours instead of between the ham and the oven: heat flows from the hotter shell to the colder one at a rate proportional to the difference in their temperatures. Two things are new. The surface between two shells gets bigger the farther it is from the center, and more heat can pass through a bigger surface. And the same amount of heat changes the temperature of a small shell more than a big one, so the temperature of a shell changes in proportion to the heat it receives divided by its volume. For the center to heat up, heat has to make its way through every shell in between, one after the other, so the center can’t start heating immediately, just like your data.</p>
+<p>Let’s use the same non-dimensional temperature as before, <img src="https://latex.codecogs.com/png.latex?y%20=%20(T_e%20-%20T)%20/%20(T_e%20-%20T_0)">, so that <img src="https://latex.codecogs.com/png.latex?y%20=%201"> is the temperature of the fridge and <img src="https://latex.codecogs.com/png.latex?y%20=%200"> is the temperature of the oven. Let <img src="https://latex.codecogs.com/png.latex?y_j(t)"> be the value of <img src="https://latex.codecogs.com/png.latex?y"> in shell <img src="https://latex.codecogs.com/png.latex?j%20=%200,%201,%20%5Cldots,%20M%20-%201">, where shell <img src="https://latex.codecogs.com/png.latex?j"> is <img src="https://latex.codecogs.com/png.latex?j"> shell thicknesses from the center, and <img src="https://latex.codecogs.com/png.latex?y_M%20=%200"> is the oven. Measure all lengths in shell thicknesses. The faces of shell <img src="https://latex.codecogs.com/png.latex?j"> are then half a shell thickness either side, at <img src="https://latex.codecogs.com/png.latex?j%20%5Cpm%20%5Ctfrac%7B1%7D%7B2%7D">. A face at distance <img src="https://latex.codecogs.com/png.latex?r"> from the center has an area proportional to <img src="https://latex.codecogs.com/png.latex?r%5E2">, and shell <img src="https://latex.codecogs.com/png.latex?j"> has a volume proportional to <img src="https://latex.codecogs.com/png.latex?V_j%20=%20%5Cleft%5B%20(j%20+%20%5Ctfrac%7B1%7D%7B2%7D)%5E3%20-%20(j%20-%20%5Ctfrac%7B1%7D%7B2%7D)%5E3%20%5Cright%5D%20/%203">, with the same constant of proportionality in both (it cancels). Let <img src="https://latex.codecogs.com/png.latex?k"> be the rate constant for heat passing between neighbouring shells, which plays the same role as the <img src="https://latex.codecogs.com/png.latex?k"> in Newton’s law of cooling. Balancing the heat through the two faces of shell <img src="https://latex.codecogs.com/png.latex?j"> against the change in its temperature gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7Bd%20y_j%7D%7Bd%20t%7D%20=%20k%20%5C,%20%5Cdfrac%7B(j%20+%20%5Ctfrac%7B1%7D%7B2%7D)%5E2%20%5Cleft(y_%7Bj+1%7D%20-%20y_j%5Cright)%20-%20(j%20-%20%5Ctfrac%7B1%7D%7B2%7D)%5E2%20%5Cleft(y_j%20-%20y_%7Bj-1%7D%5Cright)%7D%7BV_j%7D%20%5C%3E,%20%5Cquad%20j%20=%201,%20%5Cldots,%20M%20-%201%20%5C%3E,%20"></p>
+<p>and <img src="https://latex.codecogs.com/png.latex?d%20y_0%20/%20d%20t%20=%206%20k%20(y_1%20-%20y_0)"> for the center, since it has no inner face. Each of these is a Newton’s law of cooling ODE, and together they are a linear system, <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D'%20=%20k%20A%20%5Cmathbf%7By%7D"> with <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D(0)%20=%20%5Cmathbf%7B1%7D">, where <img src="https://latex.codecogs.com/png.latex?A"> is a tridiagonal matrix that only depends on how many shells there are.</p>
+<p>So far <img src="https://latex.codecogs.com/png.latex?k"> is the rate between two neighbouring shells, but a ham is a ham whether we cut it into 10 shells or 250, and we want it to heat the same way either way. Thinner shells have to pass heat to each other faster to make that work. The heat crossing a face is proportional to the area of the face divided by the distance it has to cross, which is one shell thickness, and the temperature change that heat produces is the heat divided by the volume of the shell. Doing that bookkeeping for a ham that is <img src="https://latex.codecogs.com/png.latex?M"> shells thick says that <img src="https://latex.codecogs.com/png.latex?k"> must grow like <img src="https://latex.codecogs.com/png.latex?M%5E2">, so write <img src="https://latex.codecogs.com/png.latex?k%20=%20M%5E2%20K">. Now <img src="https://latex.codecogs.com/png.latex?K"> is a rate constant for the whole ham, and it plays the same role that <img src="https://latex.codecogs.com/png.latex?k"> did in Newton’s law of cooling. Using the same non-dimensional time as before, but with the whole-ham rate, <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20K%20t">, the solution is a matrix exponential</p>
+<p><img src="https://latex.codecogs.com/png.latex?%20%5Cmathbf%7By%7D(%5Ctau)%20=%20%5Cexp%5Cleft(M%5E2%20A%20%5Ctau%5Cright)%20%5Cmathbf%7B1%7D%20%5C%3E.%20"></p>
+<p>The figure below shows the temperature of the center shell, <img src="https://latex.codecogs.com/png.latex?y_0(%5Ctau)">, for hams made of 10, 50, 100, and 250 shells.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The temperature fraction at the center of a ham made of 10, 50, 100, and 250 shells, <img src="https://latex.codecogs.com/png.latex?y_0(%5Ctau)"> with <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20Kt">, solved with a matrix exponential. Unlike the ODE from Newton’s law of cooling, the center stays near its initial temperature for a while before it starts to heat, and the curves bunch together as the number of shells grows.</figcaption>
+<p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/shell-core-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The curves are nearly on top of each other. Ten shells is already within 0.01 of 250 shells everywhere, and the only place you can tell the curves apart is where they first bend away from the initial temperature. Still, more shells means thinner shells, which is more accurate, so what we really want is the answer for infinitely many infinitesimally thin shells. We can’t write down an ODE for each of infinitely many shells, but we don’t have to. There is a more general approach that is equivalent to exactly that.</p>
+</section>
+<section id="the-heat-equation-on-a-homogeneous-sphere" class="level2">
+<h2 class="anchored" data-anchor-id="the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</h2>
+<p>The more general approach is the heat equation, which describes a ham made of infinitely many infinitesimally thin shells, under the same assumptions as before.</p>
+<p>The heat equation is a partial differential equation (PDE), and it is</p>
 <p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7B%5Cpartial%20T(%5Cmathbf%7Bx%7D,%20t)%7D%7B%5Cpartial%20t%7D%20=%20%5Calpha%20%5Cnabla%5E2%20T(%5Cmathbf%7Bx%7D,%20t)%20=%20%5Calpha%20%5Csum_%7Bj%7D%20%5Cdfrac%7B%5Cpartial%5E2%20T%7D%7B%5Cpartial%20x_j%5E2%7D%20%5C%3E."></p>
 <p>I’m skipping <em>a lot</em> of physics here, but if you stare hard enough you can convince yourself that the rate of change in temperature at the point <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> in the ham at time <img src="https://latex.codecogs.com/png.latex?t"> is proportional to the curvature of <img src="https://latex.codecogs.com/png.latex?T(%5Cmathbf%7Bx%7D,%20t)">; when the curvature is low, the temperature at <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> is close to the average of its surroundings, so the heat flowing in balances the heat flowing out and the temperature at <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D"> barely changes. The initial boundary value problem can thus be stated as</p>
 <p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdfrac%7B%5Cpartial%20T(%5Cmathbf%7Bx%7D,%20t)%7D%7B%5Cpartial%20t%7D%20&amp;=%20%5Calpha%20%5Cnabla%5E2%20T(%5Cmathbf%7Bx%7D,%20t)%20%5C%3E,%20%5Cquad%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert%20%3C%20R%20%5C%5C%0AT(%5Cmathbf%7Bx%7D,%200)%20&amp;=%20T_0%20%5C%3E,%20%5C%5C%0AT(%5Cmathbf%7Bx%7D,%20t)%20&amp;=%20T_e%20%5C%3E,%20%5Cquad%20%5ClVert%20%5Cmathbf%7Bx%7D%20%5CrVert%20=%20R%20%5C%3E.%0A%5Cend%7Baligned%7D%0A"></p>
@@ -163,10 +185,10 @@
 <p><img src="https://latex.codecogs.com/png.latex?%20y(z,%20%5Ctau)%20=%20%5Cdfrac%7Bu(z,%20%5Ctau)%7D%7Bz%7D%20=%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%20%5Cdfrac%7B2(-1)%5E%7Bn+1%7D%7D%7Bn%5Cpi%7D%20%5Cdfrac%7B%5Csin(n%5Cpi%20z)%7D%7Bz%7D%5C,%20e%5E%7B-n%5E2%5Cpi%5E2%5Ctau%7D%20%5C%3E.%20"></p>
 <p>At the center, <img src="https://latex.codecogs.com/png.latex?z%20=%200">, this is <img src="https://latex.codecogs.com/png.latex?0/0">, so we take the limit instead. First, take a look at the interactive figure below. I’ve sliced your ham in half so you can get an idea of how the temperature changes both radially and in time; drag the slider to move through time.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="392" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 391;"><span id="cb1-392"><span class="co" style="color: #5E5E5E;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="468" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 467;"><span id="cb1-468"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// y(z, tau): the series solution.  At z = 0, sin(n pi z) / (n pi z) -&gt; 1.</span></span>
-<span id="cb1-393">yFraction <span class="op" style="color: #5E5E5E;
+<span id="cb1-469">yFraction <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="kw" style="color: #003B4F;
 background-color: null;
@@ -180,7 +202,7 @@ background-color: null;
 font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">400</span>) {</span>
-<span id="cb1-394">  <span class="cf" style="color: #003B4F;
+<span id="cb1-470">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">if</span> (tau <span class="op" style="color: #5E5E5E;
@@ -205,7 +227,7 @@ background-color: null;
 font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-395">  <span class="kw" style="color: #003B4F;
+<span id="cb1-471">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">let</span> s <span class="op" style="color: #5E5E5E;
@@ -215,7 +237,7 @@ background-color: null;
 font-style: inherit;">0</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-396">  <span class="cf" style="color: #003B4F;
+<span id="cb1-472">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
@@ -234,7 +256,7 @@ background-color: null;
 font-style: inherit;">;</span> n<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">++</span>) {</span>
-<span id="cb1-397">    <span class="kw" style="color: #003B4F;
+<span id="cb1-473">    <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> decay <span class="op" style="color: #5E5E5E;
@@ -270,7 +292,7 @@ background-color: null;
 font-style: inherit;">*</span> tau)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-398">    <span class="cf" style="color: #003B4F;
+<span id="cb1-474">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">if</span> (decay <span class="op" style="color: #5E5E5E;
@@ -283,7 +305,7 @@ font-weight: bold;
 font-style: inherit;">break</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-399">    <span class="kw" style="color: #003B4F;
+<span id="cb1-475">    <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> sinc <span class="op" style="color: #5E5E5E;
@@ -329,7 +351,7 @@ background-color: null;
 font-style: inherit;">*</span> z)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-400">    s <span class="op" style="color: #5E5E5E;
+<span id="cb1-476">    s <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">+=</span> <span class="dv" style="color: #AD0000;
 background-color: null;
@@ -360,14 +382,14 @@ background-color: null;
 font-style: inherit;">*</span> decay<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-401">  }</span>
-<span id="cb1-402">  <span class="cf" style="color: #003B4F;
+<span id="cb1-477">  }</span>
+<span id="cb1-478">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> s<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb1-403">}</span></code></pre></div></div>
+<span id="cb1-479">}</span></code></pre></div></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -375,7 +397,7 @@ font-style: inherit;">;</span></span>
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="407" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 406;"><span id="cb2-407">viewof tau <span class="op" style="color: #5E5E5E;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="483" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 482;"><span id="cb2-483">viewof tau <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> Inputs<span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -390,7 +412,7 @@ background-color: null;
 font-style: inherit;">0.4</span>]<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span> {</span>
-<span id="cb2-408">  <span class="dt" style="color: #AD0000;
+<span id="cb2-484">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">value</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -421,7 +443,7 @@ background-color: null;
 font-style: inherit;">:</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">480</span></span>
-<span id="cb2-409">})</span></code></pre></div></div>
+<span id="cb2-485">})</span></code></pre></div></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="declaration">
 
@@ -429,21 +451,21 @@ font-style: inherit;">480</span></span>
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="414" data-source-offset="-0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 413;"><span id="cb3-414">size <span class="op" style="color: #5E5E5E;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="490" data-source-offset="-0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 489;"><span id="cb3-490">size <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">300</span>  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// width of the slice, in pixels</span></span>
-<span id="cb3-415"></span>
-<span id="cb3-416"><span class="co" style="color: #5E5E5E;
+<span id="cb3-491"></span>
+<span id="cb3-492"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// one persistent canvas, redrawn whenever the slider moves</span></span>
-<span id="cb3-417">sliceCanvas <span class="op" style="color: #5E5E5E;
+<span id="cb3-493">sliceCanvas <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">=</span> {</span>
-<span id="cb3-418">  <span class="kw" style="color: #003B4F;
+<span id="cb3-494">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> dpr <span class="op" style="color: #5E5E5E;
@@ -461,7 +483,7 @@ background-color: null;
 font-style: inherit;">1</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb3-419">  <span class="kw" style="color: #003B4F;
+<span id="cb3-495">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> canvas <span class="op" style="color: #5E5E5E;
@@ -477,7 +499,7 @@ background-color: null;
 font-style: inherit;">"canvas"</span>)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb3-420">  canvas<span class="op" style="color: #5E5E5E;
+<span id="cb3-496">  canvas<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -500,7 +522,7 @@ background-color: null;
 font-style: inherit;">*</span> dpr)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb3-421">  canvas<span class="op" style="color: #5E5E5E;
+<span id="cb3-497">  canvas<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -527,13 +549,13 @@ background-color: null;
 font-style: inherit;">"px"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb3-422">  <span class="cf" style="color: #003B4F;
+<span id="cb3-498">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> canvas<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb3-423">}</span></code></pre></div></div>
+<span id="cb3-499">}</span></code></pre></div></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-3-1" data-nodetype="declaration">
@@ -550,8 +572,8 @@ font-style: inherit;">;</span></span>
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="426" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 425;"><span id="cb4-426">{</span>
-<span id="cb4-427">  <span class="kw" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="502" data-source-offset="0" style="background: #f1f3f5;"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 501;"><span id="cb4-502">{</span>
+<span id="cb4-503">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> canvas <span class="op" style="color: #5E5E5E;
@@ -569,7 +591,7 @@ background-color: null;
 font-style: inherit;">"2d"</span>)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-428">  <span class="kw" style="color: #003B4F;
+<span id="cb4-504">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> W <span class="op" style="color: #5E5E5E;
@@ -603,11 +625,11 @@ background-color: null;
 font-style: inherit;">/</span> size<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-429"></span>
-<span id="cb4-430">  <span class="co" style="color: #5E5E5E;
+<span id="cb4-505"></span>
+<span id="cb4-506">  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// the solution only depends on the radius, so evaluate it once on a fine radial grid</span></span>
-<span id="cb4-431">  <span class="kw" style="color: #003B4F;
+<span id="cb4-507">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> M <span class="op" style="color: #5E5E5E;
@@ -617,7 +639,7 @@ background-color: null;
 font-style: inherit;">600</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-432">  <span class="kw" style="color: #003B4F;
+<span id="cb4-508">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> clamp01 <span class="op" style="color: #5E5E5E;
@@ -648,7 +670,7 @@ background-color: null;
 font-style: inherit;">,</span> v))<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-433">  <span class="kw" style="color: #003B4F;
+<span id="cb4-509">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> colours <span class="op" style="color: #5E5E5E;
@@ -675,7 +697,7 @@ font-style: inherit;">,</span> k) <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">=&gt;</span></span>
-<span id="cb4-434">    d3<span class="op" style="color: #5E5E5E;
+<span id="cb4-510">    d3<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -694,8 +716,8 @@ background-color: null;
 font-style: inherit;">,</span> tau)))))<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-435"></span>
-<span id="cb4-436">  <span class="kw" style="color: #003B4F;
+<span id="cb4-511"></span>
+<span id="cb4-512">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> img <span class="op" style="color: #5E5E5E;
@@ -709,7 +731,7 @@ background-color: null;
 font-style: inherit;">,</span> W)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-437">  <span class="cf" style="color: #003B4F;
+<span id="cb4-513">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
@@ -728,7 +750,7 @@ background-color: null;
 font-style: inherit;">;</span> j<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">++</span>) {</span>
-<span id="cb4-438">    <span class="cf" style="color: #003B4F;
+<span id="cb4-514">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">for</span> (<span class="kw" style="color: #003B4F;
@@ -747,7 +769,7 @@ background-color: null;
 font-style: inherit;">;</span> i<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">++</span>) {</span>
-<span id="cb4-439">      <span class="kw" style="color: #003B4F;
+<span id="cb4-515">      <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> r <span class="op" style="color: #5E5E5E;
@@ -777,7 +799,7 @@ background-color: null;
 font-style: inherit;">/</span> rad<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-440">      <span class="cf" style="color: #003B4F;
+<span id="cb4-516">      <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">if</span> (r <span class="op" style="color: #5E5E5E;
@@ -790,7 +812,7 @@ font-weight: bold;
 font-style: inherit;">continue</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-441">      <span class="kw" style="color: #003B4F;
+<span id="cb4-517">      <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> col <span class="op" style="color: #5E5E5E;
@@ -818,7 +840,7 @@ background-color: null;
 font-style: inherit;">+</span> i)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-442">      img<span class="op" style="color: #5E5E5E;
+<span id="cb4-518">      img<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -877,9 +899,9 @@ background-color: null;
 font-style: inherit;">255</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-443">    }</span>
-<span id="cb4-444">  }</span>
-<span id="cb4-445">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-519">    }</span>
+<span id="cb4-520">  }</span>
+<span id="cb4-521">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -896,7 +918,7 @@ background-color: null;
 font-style: inherit;">,</span> W)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-446">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-522">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -911,11 +933,11 @@ background-color: null;
 font-style: inherit;">0</span>)<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-447"></span>
-<span id="cb4-448">  <span class="co" style="color: #5E5E5E;
+<span id="cb4-523"></span>
+<span id="cb4-524">  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// outline of the ham, and the probe from the center to the surface</span></span>
-<span id="cb4-449">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-525">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -928,7 +950,7 @@ background-color: null;
 font-style: inherit;">*</span> scale<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-450">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-526">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -939,7 +961,7 @@ background-color: null;
 font-style: inherit;">"#6E3515"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-451">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-527">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -978,7 +1000,7 @@ background-color: null;
 font-style: inherit;">stroke</span>()<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-452">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-528">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -1001,7 +1023,7 @@ background-color: null;
 font-style: inherit;">*</span> scale<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-453">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-529">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1032,7 +1054,7 @@ background-color: null;
 font-style: inherit;">stroke</span>()<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-454">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-530">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="at" style="color: #657422;
 background-color: null;
@@ -1043,7 +1065,7 @@ background-color: null;
 font-style: inherit;">"firebrick"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-455">  ctx<span class="op" style="color: #5E5E5E;
+<span id="cb4-531">  ctx<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1086,11 +1108,11 @@ background-color: null;
 font-style: inherit;">fill</span>()<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-456"></span>
-<span id="cb4-457">  <span class="co" style="color: #5E5E5E;
+<span id="cb4-532"></span>
+<span id="cb4-533">  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// temperature fraction along the probe, from the center (z = 0) to the surface (z = 1)</span></span>
-<span id="cb4-458">  <span class="kw" style="color: #003B4F;
+<span id="cb4-534">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> tip <span class="op" style="color: #5E5E5E;
@@ -1116,7 +1138,7 @@ background-color: null;
 font-style: inherit;">,</span> tau)}<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-459">  <span class="kw" style="color: #003B4F;
+<span id="cb4-535">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> along <span class="op" style="color: #5E5E5E;
@@ -1165,7 +1187,7 @@ background-color: null;
 font-style: inherit;">,</span> tau)}))<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-460">  <span class="kw" style="color: #003B4F;
+<span id="cb4-536">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> profile <span class="op" style="color: #5E5E5E;
@@ -1175,7 +1197,7 @@ background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">plot</span>({</span>
-<span id="cb4-461">    <span class="dt" style="color: #AD0000;
+<span id="cb4-537">    <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">width</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -1200,7 +1222,7 @@ background-color: null;
 font-style: inherit;">50</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span></span>
-<span id="cb4-462">    <span class="dt" style="color: #AD0000;
+<span id="cb4-538">    <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">x</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -1225,7 +1247,7 @@ background-color: null;
 font-style: inherit;">1</span>]}<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span></span>
-<span id="cb4-463">    <span class="dt" style="color: #AD0000;
+<span id="cb4-539">    <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">y</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -1259,12 +1281,12 @@ font-weight: bold;
 font-style: inherit;">true</span>}<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span></span>
-<span id="cb4-464">    <span class="dt" style="color: #AD0000;
+<span id="cb4-540">    <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">marks</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">:</span> [</span>
-<span id="cb4-465">      Plot<span class="op" style="color: #5E5E5E;
+<span id="cb4-541">      Plot<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1303,7 +1325,7 @@ background-color: null;
 font-style: inherit;">2</span>})<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span></span>
-<span id="cb4-466">      Plot<span class="op" style="color: #5E5E5E;
+<span id="cb4-542">      Plot<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1342,7 +1364,7 @@ background-color: null;
 font-style: inherit;">5</span>})<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">,</span></span>
-<span id="cb4-467">      Plot<span class="op" style="color: #5E5E5E;
+<span id="cb4-543">      Plot<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">.</span><span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1416,11 +1438,11 @@ background-color: null;
 font-style: inherit;">:</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"start"</span>})</span>
-<span id="cb4-468">    ]</span>
-<span id="cb4-469">  })<span class="op" style="color: #5E5E5E;
+<span id="cb4-544">    ]</span>
+<span id="cb4-545">  })<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-470">  <span class="kw" style="color: #003B4F;
+<span id="cb4-546">  <span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">const</span> legend <span class="op" style="color: #5E5E5E;
@@ -1478,8 +1500,8 @@ background-color: null;
 font-style: inherit;">240</span>})<span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-471"></span>
-<span id="cb4-472">  <span class="cf" style="color: #003B4F;
+<span id="cb4-547"></span>
+<span id="cb4-548">  <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> <span class="fu" style="color: #4758AB;
@@ -1487,7 +1509,7 @@ background-color: null;
 font-style: inherit;">html</span><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">`&lt;figure style="text-align:center; margin:1rem 0"&gt;</span></span>
-<span id="cb4-473"><span class="vs" style="color: #20794D;
+<span id="cb4-549"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">    &lt;figcaption style="margin-bottom:0.5rem"&gt;Cross-section through the center of the ham (left) and the temperature fraction y(z, τ) along the probe (right) at τ = </span><span class="sc" style="color: #5E5E5E;
 background-color: null;
@@ -1502,10 +1524,10 @@ background-color: null;
 font-style: inherit;">}</span><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">. Blue is still at the fridge temperature (y = 1) and red has reached the oven temperature (y = 0). The red line is the probe, and the dot on the curve marks its tip, at the center of the ham.&lt;/figcaption&gt;</span></span>
-<span id="cb4-474"><span class="vs" style="color: #20794D;
+<span id="cb4-550"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">    &lt;div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; justify-content:center"&gt;</span></span>
-<span id="cb4-475"><span class="vs" style="color: #20794D;
+<span id="cb4-551"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">      &lt;div&gt;</span><span class="sc" style="color: #5E5E5E;
 background-color: null;
@@ -1520,7 +1542,7 @@ background-color: null;
 font-style: inherit;">}</span><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">&lt;/div&gt;&lt;/div&gt;</span></span>
-<span id="cb4-476"><span class="vs" style="color: #20794D;
+<span id="cb4-552"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">      &lt;div&gt;</span><span class="sc" style="color: #5E5E5E;
 background-color: null;
@@ -1529,15 +1551,15 @@ background-color: null;
 font-style: inherit;">}</span><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">&lt;/div&gt;</span></span>
-<span id="cb4-477"><span class="vs" style="color: #20794D;
+<span id="cb4-553"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">    &lt;/div&gt;</span></span>
-<span id="cb4-478"><span class="vs" style="color: #20794D;
+<span id="cb4-554"><span class="vs" style="color: #20794D;
 background-color: null;
 font-style: inherit;">  &lt;/figure&gt;`</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">;</span></span>
-<span id="cb4-479">}</span></code></pre></div></div>
+<span id="cb4-555">}</span></code></pre></div></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="expression">
 
@@ -1561,14 +1583,9 @@ font-style: inherit;">;</span></span>
 <p><img src="https://latex.codecogs.com/png.latex?%20T(0,%20t)%20=%20T_e%20-%20(T_e%20-%20T_0)%20%5Csum_%7Bn=1%7D%5E%7B%5Cinfty%7D%202(-1)%5E%7Bn+1%7D%20%5Cexp%5Cleft(-%5Cdfrac%7Bn%5E2%5Cpi%5E2%5Calpha%20t%7D%7BR%5E2%7D%5Cright)%20%5C%3E.%20"></p>
 <p>You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, <img src="https://latex.codecogs.com/png.latex?%5Calpha">.</p>
 </section>
-<section id="a-stack-of-shells" class="level2">
-<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
-<p>The solution above is a sum of decaying exponentials, which suggests we might not need a PDE at all. Instead, chop the ham into <img src="https://latex.codecogs.com/png.latex?M"> concentric shells (say 200) and give each shell a single temperature. Heat can only move between shells that touch, from hot to cold, at a rate proportional to the area of the surface between them and the difference in their temperatures. The temperature of a shell changes in proportion to how much heat it receives divided by its volume (its heat capacity). The outermost shell is the oven, which is held at <img src="https://latex.codecogs.com/png.latex?y%20=%200"> forever, so the shells inside simply relax towards it.</p>
-<p>Let <img src="https://latex.codecogs.com/png.latex?y_k(%5Ctau)"> be the temperature fraction of shell <img src="https://latex.codecogs.com/png.latex?k%20=%200,%201,%20%5Cldots,%20M%20-%201">, centered at <img src="https://latex.codecogs.com/png.latex?z_k%20=%20k%20h"> with thickness <img src="https://latex.codecogs.com/png.latex?h%20=%201/M"> (shell <img src="https://latex.codecogs.com/png.latex?0"> is a small ball at the center). The faces of shell <img src="https://latex.codecogs.com/png.latex?k"> are at <img src="https://latex.codecogs.com/png.latex?z_%7Bk%20%5Cpm%201/2%7D%20=%20(k%20%5Cpm%20%5Ctfrac%7B1%7D%7B2%7D)%20h">, and balancing the heat through the two faces against the change in heat content gives</p>
-<p><img src="https://latex.codecogs.com/png.latex?%20%5Cdfrac%7Bd%20y_k%7D%7Bd%20%5Ctau%7D%20=%20%5Cdfrac%7Bz_%7Bk+1/2%7D%5E2%20%5Cleft(y_%7Bk+1%7D%20-%20y_k%5Cright)%20-%20z_%7Bk-1/2%7D%5E2%20%5Cleft(y_k%20-%20y_%7Bk-1%7D%5Cright)%7D%7Bh%5C,%20V_k%7D%20%5C%3E,%20%5Cqquad%20V_k%20=%20%5Cdfrac%7Bz_%7Bk+1/2%7D%5E3%20-%20z_%7Bk-1/2%7D%5E3%7D%7B3%7D%20%5C%3E,%20"></p>
-<p>with <img src="https://latex.codecogs.com/png.latex?y_M%20=%200"> for the oven, and <img src="https://latex.codecogs.com/png.latex?d%20y_0%20/%20d%5Ctau%20=%206%20(y_1%20-%20y_0)%20/%20h%5E2"> for the center since it has no inner face. This is a linear system of ODEs, <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D'%20=%20A%20%5Cmathbf%7By%7D"> with <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7By%7D(0)%20=%20%5Cmathbf%7B1%7D">, where <img src="https://latex.codecogs.com/png.latex?A"> is a tridiagonal matrix, so the solution is a matrix exponential</p>
-<p><img src="https://latex.codecogs.com/png.latex?%20%5Cmathbf%7By%7D(%5Ctau)%20=%20%5Cexp%5Cleft(A%20%5Ctau%5Cright)%20%5Cmathbf%7B1%7D%20%5C%3E.%20"></p>
-<p>The figure below compares the center shell, <img src="https://latex.codecogs.com/png.latex?y_0(%5Ctau)">, to the series solution.</p>
+<section id="how-close-are-the-shells" class="level2">
+<h2 class="anchored" data-anchor-id="how-close-are-the-shells">How Close Are the Shells?</h2>
+<p>The stack of shells from earlier should get closer to the series solution as we add shells, since it is the heat equation discretized in space. To compare them we need to put time on the same scale. The shells’ time is <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20K%20t"> and the series’ time is <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20%5Calpha%20t%20/%20R%5E2">, so the two match when the whole-ham rate is <img src="https://latex.codecogs.com/png.latex?K%20=%20%5Calpha%20/%20R%5E2">. For a single pair of neighbouring shells, a ham of radius <img src="https://latex.codecogs.com/png.latex?R"> cut into shells of thickness <img src="https://latex.codecogs.com/png.latex?h%20=%20R%20/%20M"> then passes heat at <img src="https://latex.codecogs.com/png.latex?k%20=%20M%5E2%20K%20=%20%5Calpha%20/%20h%5E2">, which is the <img src="https://latex.codecogs.com/png.latex?k%20%5Cpropto%20M%5E2"> from before with the constant filled in. The figure below compares the center shell, <img src="https://latex.codecogs.com/png.latex?y_0(%5Ctau)">, from 200 shells to the series solution.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -1579,7 +1596,7 @@ font-style: inherit;">;</span></span>
 </div>
 </div>
 </div>
-<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The shell model is just the PDE discretized in space, so we expect it to converge to the series as the shells get thinner. The largest disagreement is around <img src="https://latex.codecogs.com/png.latex?%5Ctau%20%5Capprox%200.06">, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
+<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The largest disagreement is around <img src="https://latex.codecogs.com/png.latex?%5Ctau%20%5Capprox%200.06">, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -1601,7 +1618,7 @@ font-style: inherit;">;</span></span>
 </section>
 <section id="fitting-your-ham" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-your-ham">Fitting Your Ham</h2>
-<p>Now to the data you shared. The model has one physics parameter, <img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%20%5Calpha%20/%20R%5E2"> (per minute), plus the initial temperature of the ham, <img src="https://latex.codecogs.com/png.latex?T_0">, the temperature the surface is held at, <img src="https://latex.codecogs.com/png.latex?T_e">, and the noise in the probe, <img src="https://latex.codecogs.com/png.latex?%5Csigma">. Your notes say the ham cooked at 325°F until it “hit 210”, and then you turned the oven up to 425°F. The probe never read more than 138°F, so that can’t be a temperature, and I take it to mean row 210 of the file, which is 58 minutes into the recording.</p>
+<p>Now to the data you shared. The model has one physics parameter, <img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%20%5Calpha%20/%20R%5E2"> (per minute), plus the initial temperature of the ham, <img src="https://latex.codecogs.com/png.latex?T_0">, the temperature the surface is held at, <img src="https://latex.codecogs.com/png.latex?T_e">, and the noise in the probe, <img src="https://latex.codecogs.com/png.latex?%5Csigma">. Your notes say the ham cooked at 325°F until the probe hit 120°F, and then you turned the oven up to 425°F, so the oven temperature was only constant up to that point. I only use the readings up to the first time the probe reads 120°F, which is 219 minutes into the recording, and I assume the ham went into the oven when the recording started.</p>
 <p>I fit the model in Stan with stanli, twice. In the first fit, the surface of the ham is held at the oven temperature, <img src="https://latex.codecogs.com/png.latex?T_e%20=%20325">°F. In the second, I let the data estimate <img src="https://latex.codecogs.com/png.latex?T_e">. You can see parameter estimates for each model below in the table.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
@@ -1641,94 +1658,47 @@ background-color: null;
 font-style: inherit;">//</span></span>
 <span id="cb5-9"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">//   late times:   y(0, tau) = 2 * sum_{n &gt;= 1} (-1)^(n + 1) exp(-n^2 pi^2 tau)</span></span>
+font-style: inherit;">//   y(0, tau) = 2 * sum_{n &gt;= 1} (-1)^(n + 1) exp(-n^2 pi^2 tau).</span></span>
 <span id="cb5-10"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">//   early times:  y(0, tau) = 1 - 2 / sqrt(pi tau) * sum_{m &gt;= 0} exp(-(2m + 1)^2 / (4 tau))</span></span>
+font-style: inherit;">//</span></span>
 <span id="cb5-11"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">//</span></span>
+font-style: inherit;">// Sixty terms are enough for any tau &gt;= 1e-3 (the first neglected term is below 1e-15).  For</span></span>
 <span id="cb5-12"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">// The two forms are the same function, but each converges quickly in its own regime, so we</span></span>
+font-style: inherit;">// smaller tau the center has not felt anything yet, since 1 - y(0, tau) is below exp(-250), so we</span></span>
 <span id="cb5-13"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">// switch between them at tau = 3 / (4 pi).</span></span>
+font-style: inherit;">// clamp tau at 1e-3, which returns 1 to double precision and has a zero gradient there.</span></span>
 <span id="cb5-14"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">functions</span> {</span>
-<span id="cb5-15">  <span class="dt" style="color: #AD0000;
+<span id="cb5-15">  <span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">real</span> core_fraction(<span class="dt" style="color: #AD0000;
+font-style: inherit;">// y(0, tau) for a whole vector of tau at once, as one matrix of exponentials</span></span>
+<span id="cb5-16">  <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">real</span> tau) {</span>
-<span id="cb5-16">    <span class="co" style="color: #5E5E5E;
+font-style: inherit;">vector</span> core_fraction(<span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">// The center has not felt anything yet: 1 - y(0, tau) is below exp(-250), far under double</span></span>
-<span id="cb5-17">    <span class="co" style="color: #5E5E5E;
+font-style: inherit;">vector</span> tau) {</span>
+<span id="cb5-17">    <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">// precision.  Returning 1 also avoids evaluating 0 * infinity (a NaN gradient) as tau -&gt; 0.</span></span>
-<span id="cb5-18">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">int</span> n_terms = <span class="dv" style="color: #AD0000;
 background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> (tau &lt; <span class="fl" style="color: #AD0000;
+font-style: inherit;">60</span>;</span>
+<span id="cb5-18">    <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1e-3</span>) {</span>
-<span id="cb5-19">      <span class="cf" style="color: #003B4F;
+font-style: inherit;">vector</span>[n_terms] n2pi2 = square(linspaced_vector(n_terms, <span class="dv" style="color: #AD0000;
 background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> <span class="dv" style="color: #AD0000;
+font-style: inherit;">1</span>, n_terms)) * square(pi());</span>
+<span id="cb5-19">    <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1</span>;</span>
-<span id="cb5-20">    }</span>
-<span id="cb5-21">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">vector</span>[n_terms] sign;  <span class="co" style="color: #5E5E5E;
 background-color: null;
-font-weight: bold;
-font-style: inherit;">if</span> (tau &lt; <span class="fl" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">3.0</span> / (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span> * pi())) {</span>
-<span id="cb5-22">      <span class="dt" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">real</span> early = <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>;</span>
-<span id="cb5-23">      <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> (m <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>:<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">10</span>) {</span>
-<span id="cb5-24">        early += exp(-square(<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span> * m + <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>) / (<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">4</span> * tau));</span>
-<span id="cb5-25">      }</span>
-<span id="cb5-26">      <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">return</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span> - <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">2</span> / sqrt(pi() * tau) * early;</span>
-<span id="cb5-27">    }</span>
-<span id="cb5-28">    <span class="dt" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">real</span> late = <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">0</span>;</span>
-<span id="cb5-29">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">// (-1)^(n + 1)</span></span>
+<span id="cb5-20">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">for</span> (n <span class="cf" style="color: #003B4F;
@@ -1736,10 +1706,8 @@ background-color: null;
 font-weight: bold;
 font-style: inherit;">in</span> <span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1</span>:<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">60</span>) {</span>
-<span id="cb5-30">      late += (n % <span class="dv" style="color: #AD0000;
+font-style: inherit;">1</span>:n_terms) {</span>
+<span id="cb5-21">      sign[n] = n % <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">2</span> == <span class="dv" style="color: #AD0000;
 background-color: null;
@@ -1747,22 +1715,24 @@ font-style: inherit;">1</span> ? <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span> : -<span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">1</span>) * exp(-square(n) * square(pi()) * tau);</span>
-<span id="cb5-31">    }</span>
-<span id="cb5-32">    <span class="cf" style="color: #003B4F;
+font-style: inherit;">1</span>;</span>
+<span id="cb5-22">    }</span>
+<span id="cb5-23">    <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">return</span> <span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">2</span> * late;</span>
-<span id="cb5-33">  }</span>
-<span id="cb5-34">}</span>
-<span id="cb5-35"></span>
-<span id="cb5-36"><span class="kw" style="color: #003B4F;
+font-style: inherit;">2</span> * (exp(-fmax(tau, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-3</span>) * n2pi2') * sign);</span>
+<span id="cb5-24">  }</span>
+<span id="cb5-25">}</span>
+<span id="cb5-26"></span>
+<span id="cb5-27"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">data</span> {</span>
-<span id="cb5-37">  <span class="dt" style="color: #AD0000;
+<span id="cb5-28">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">int</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1770,7 +1740,7 @@ font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>&gt; N;</span>
-<span id="cb5-38">  <span class="dt" style="color: #AD0000;
+<span id="cb5-29">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">vector</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1780,17 +1750,17 @@ background-color: null;
 font-style: inherit;">0</span>&gt;[N] time;      <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// time since the probe started recording</span></span>
-<span id="cb5-39">  <span class="dt" style="color: #AD0000;
+<span id="cb5-30">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">vector</span>[N] temp;               <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// probe temperature</span></span>
-<span id="cb5-40">  <span class="dt" style="color: #AD0000;
+<span id="cb5-31">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span> T0_mean;                 <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// prior for the initial temperature of the ham</span></span>
-<span id="cb5-41">  <span class="dt" style="color: #AD0000;
+<span id="cb5-32">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1798,20 +1768,37 @@ font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>&gt; T0_sd;</span>
-<span id="cb5-42">  <span class="dt" style="color: #AD0000;
+<span id="cb5-33">  <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">int</span>&lt;<span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">upper</span>=<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>&gt; Te_known;  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// 1: the surface is held at exactly Te_mean; 0: estimate it</span></span>
+<span id="cb5-34">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span> Te_mean;                 <span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">// prior for the temperature the surface is held at</span></span>
-<span id="cb5-43">  <span class="dt" style="color: #AD0000;
+font-style: inherit;">// the surface temperature, or the center of its prior</span></span>
+<span id="cb5-35">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">0</span>&gt; Te_sd;</span>
-<span id="cb5-44">  <span class="dt" style="color: #AD0000;
+font-style: inherit;">0</span>&gt; Te_sd;          <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// the spread of its prior (unused when Te_known = 1)</span></span>
+<span id="cb5-36">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">int</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1821,7 +1808,7 @@ background-color: null;
 font-style: inherit;">0</span>&gt; N_grid;          <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// times at which to draw the fitted curve</span></span>
-<span id="cb5-45">  <span class="dt" style="color: #AD0000;
+<span id="cb5-37">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">vector</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1829,13 +1816,13 @@ font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>&gt;[N_grid] time_grid;</span>
-<span id="cb5-46">}</span>
-<span id="cb5-47"></span>
-<span id="cb5-48"><span class="kw" style="color: #003B4F;
+<span id="cb5-38">}</span>
+<span id="cb5-39"></span>
+<span id="cb5-40"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">parameters</span> {</span>
-<span id="cb5-49">  <span class="dt" style="color: #AD0000;
+<span id="cb5-41">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1850,13 +1837,19 @@ background-color: null;
 font-style: inherit;">0</span>&gt; log_kappa;  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// log(alpha / R^2); bounded so exp() cannot overflow</span></span>
-<span id="cb5-50">  <span class="dt" style="color: #AD0000;
+<span id="cb5-42">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span> T0;</span>
-<span id="cb5-51">  <span class="dt" style="color: #AD0000;
+<span id="cb5-43">  <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">real</span> Te;</span>
-<span id="cb5-52">  <span class="dt" style="color: #AD0000;
+font-style: inherit;">vector</span>[Te_known ? <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> : <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] Te_free;    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">// nothing to sample when the surface temperature is known</span></span>
+<span id="cb5-44">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1864,13 +1857,13 @@ font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>&gt; sigma;</span>
-<span id="cb5-53">}</span>
-<span id="cb5-54"></span>
-<span id="cb5-55"><span class="kw" style="color: #003B4F;
+<span id="cb5-45">}</span>
+<span id="cb5-46"></span>
+<span id="cb5-47"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">transformed parameters</span> {</span>
-<span id="cb5-56">  <span class="dt" style="color: #AD0000;
+<span id="cb5-48">  <span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">real</span>&lt;<span class="kw" style="color: #003B4F;
 background-color: null;
@@ -1878,72 +1871,62 @@ font-weight: bold;
 font-style: inherit;">lower</span>=<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>&gt; kappa = exp(log_kappa);</span>
-<span id="cb5-57">}</span>
-<span id="cb5-58"></span>
-<span id="cb5-59"><span class="kw" style="color: #003B4F;
+<span id="cb5-49">  <span class="dt" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">real</span> Te;</span>
+<span id="cb5-50">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (Te_known) {</span>
+<span id="cb5-51">    Te = Te_mean;</span>
+<span id="cb5-52">  } <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> {</span>
+<span id="cb5-53">    Te = Te_free[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>];</span>
+<span id="cb5-54">  }</span>
+<span id="cb5-55">}</span>
+<span id="cb5-56"></span>
+<span id="cb5-57"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">model</span> {</span>
-<span id="cb5-60">  log_kappa ~ normal(-<span class="dv" style="color: #AD0000;
+<span id="cb5-58">  log_kappa ~ normal(-<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">8</span>, <span class="fl" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1.5</span>);  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">// median 3e-4, a 95% interval of about 2e-5 to 7e-3 per time unit</span></span>
-<span id="cb5-61">  T0 ~ normal(T0_mean, T0_sd);</span>
-<span id="cb5-62">  Te ~ normal(Te_mean, Te_sd);</span>
-<span id="cb5-63">  sigma ~ normal(<span class="dv" style="color: #AD0000;
+<span id="cb5-59">  T0 ~ normal(T0_mean, T0_sd);</span>
+<span id="cb5-60">  Te_free ~ normal(Te_mean, Te_sd);</span>
+<span id="cb5-61">  sigma ~ normal(<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">3</span>);</span>
-<span id="cb5-64"></span>
-<span id="cb5-65">  <span class="dt" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">vector</span>[N] mu;</span>
-<span id="cb5-66">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> (i <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>:N) {</span>
-<span id="cb5-67">    mu[i] = Te - (Te - T0) * core_fraction(kappa * time[i]);</span>
-<span id="cb5-68">  }</span>
-<span id="cb5-69">  temp ~ normal(mu, sigma);</span>
-<span id="cb5-70">}</span>
-<span id="cb5-71"></span>
-<span id="cb5-72"><span class="kw" style="color: #003B4F;
+<span id="cb5-62"></span>
+<span id="cb5-63">  temp ~ normal(Te - (Te - T0) * core_fraction(kappa * time), sigma);</span>
+<span id="cb5-64">}</span>
+<span id="cb5-65"></span>
+<span id="cb5-66"><span class="kw" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
 font-style: inherit;">generated quantities</span> {</span>
-<span id="cb5-73">  <span class="dt" style="color: #AD0000;
+<span id="cb5-67">  <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">vector</span>[N_grid] mu_grid;       <span class="co" style="color: #5E5E5E;
+font-style: inherit;">vector</span>[N_grid] mu_grid = Te - (Te - T0) * core_fraction(kappa * time_grid);  <span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">// the fitted temperature at the center of the ham</span></span>
-<span id="cb5-74">  <span class="dt" style="color: #AD0000;
+font-style: inherit;">// the fitted curve</span></span>
+<span id="cb5-68">  <span class="dt" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">vector</span>[N_grid] y_grid_rep;    <span class="co" style="color: #5E5E5E;
+font-style: inherit;">vector</span>[N_grid] y_grid_rep = to_vector(normal_rng(mu_grid, sigma));  <span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">// a new probe reading at the same times (posterior predictive)</span></span>
-<span id="cb5-75">  <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">for</span> (i <span class="cf" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">in</span> <span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">1</span>:N_grid) {</span>
-<span id="cb5-76">    mu_grid[i] = Te - (Te - T0) * core_fraction(kappa * time_grid[i]);</span>
-<span id="cb5-77">    y_grid_rep[i] = normal_rng(mu_grid[i], sigma);</span>
-<span id="cb5-78">  }</span>
-<span id="cb5-79">}</span></code></pre></div></div>
-<div class="cell">
+font-style: inherit;">// new readings (posterior predictive)</span></span>
+<span id="cb5-69">}</span></code></pre></div></div>
+<div class="cell" data-cache.extra="0e97cf06c5820b6393c10f017cae9b63">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># probe readings from https://gist.github.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e</span></span>
@@ -2008,29 +1991,40 @@ font-style: inherit;">"mins"</span>))</span>
 <span id="cb6-8"></span>
 <span id="cb6-9"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"># The notes say the ham cooked at 325 F "until it hit 210", after which the oven went up to 425 F.</span></span>
+font-style: inherit;"># The notes say the ham cooked at 325 F until the probe hit 120 F, after which the oven went up to</span></span>
 <span id="cb6-10"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"># We take that to mean row 210 of the file, so only the readings up to then have a constant oven.</span></span>
-<span id="cb6-11">oven_change <span class="ot" style="color: #003B4F;
-background-color: null;
-font-style: inherit;">&lt;-</span> temps<span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">$</span>minutes[<span class="dv" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">210</span>]</span>
-<span id="cb6-12">heating <span class="ot" style="color: #003B4F;
+font-style: inherit;"># 425 F, so we keep the rows up to the first reading of 120 F, while the oven was at a constant 325 F.</span></span>
+<span id="cb6-11">first_120 <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">filter</span>(temps, <span class="sc" style="color: #5E5E5E;
+font-style: inherit;">which</span>(temps<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>temp <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">120</span>)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]</span>
+<span id="cb6-12">oven_change <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> temps<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>minutes[first_120]</span>
+<span id="cb6-13">heating <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(temps[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq_len</span>(first_120), ], <span class="sc" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;">is.na</span>(temp), minutes <span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">&lt;=</span> oven_change)</span>
-<span id="cb6-13">grid <span class="ot" style="color: #003B4F;
+font-style: inherit;">is.na</span>(temp))</span>
+<span id="cb6-14">grid <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -2045,19 +2039,19 @@ background-color: null;
 font-style: inherit;">1</span>)  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># times at which to draw the fitted curve</span></span>
-<span id="cb6-14"></span>
-<span id="cb6-15">fit_model <span class="ot" style="color: #003B4F;
+<span id="cb6-15"></span>
+<span id="cb6-16">fit_model <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
-font-style: inherit;">function</span>(Te_sd) {</span>
-<span id="cb6-16">  stan_data <span class="ot" style="color: #003B4F;
+font-style: inherit;">function</span>(Te_known) {</span>
+<span id="cb6-17">  stan_data <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">list</span>(</span>
-<span id="cb6-17">    <span class="at" style="color: #657422;
+<span id="cb6-18">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">N =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -2070,7 +2064,7 @@ background-color: null;
 font-style: inherit;">temp =</span> heating<span class="sc" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">$</span>temp,</span>
-<span id="cb6-18">    <span class="at" style="color: #657422;
+<span id="cb6-19">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">T0_mean =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
@@ -2081,24 +2075,31 @@ background-color: null;
 font-style: inherit;">2</span>,           <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># the probe read 35-36 F before anything happened</span></span>
-<span id="cb6-19">    <span class="at" style="color: #657422;
+<span id="cb6-20">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Te_known =</span> Te_known,               <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 1: the surface is held at exactly Te_mean, 0: estimate it</span></span>
+<span id="cb6-21">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">Te_mean =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">325</span>, <span class="at" style="color: #657422;
 background-color: null;
-font-style: inherit;">Te_sd =</span> Te_sd,      <span class="co" style="color: #5E5E5E;
+font-style: inherit;">Te_sd =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>,        <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># the oven was set to 325 F</span></span>
-<span id="cb6-20">    <span class="at" style="color: #657422;
+<span id="cb6-22">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">N_grid =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">length</span>(grid), <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">time_grid =</span> grid</span>
-<span id="cb6-21">  )</span>
-<span id="cb6-22">  m <span class="ot" style="color: #003B4F;
+<span id="cb6-23">  )</span>
+<span id="cb6-24">  m <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -2111,7 +2112,7 @@ background-color: null;
 font-style: inherit;">"ham.stan"</span>), <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">data =</span> stan_data)</span>
-<span id="cb6-23">  <span class="fu" style="color: #4758AB;
+<span id="cb6-25">  <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">sample_model</span>(m, <span class="at" style="color: #657422;
 background-color: null;
@@ -2142,35 +2143,35 @@ background-color: null;
 font-style: inherit;">refresh =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">0</span>)</span>
-<span id="cb6-24">}</span>
-<span id="cb6-25"></span>
-<span id="cb6-26">fit_oven <span class="ot" style="color: #003B4F;
+<span id="cb6-26">}</span>
+<span id="cb6-27"></span>
+<span id="cb6-28">fit_oven <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">fit_model</span>(<span class="at" style="color: #657422;
 background-color: null;
-font-style: inherit;">Te_sd =</span> <span class="fl" style="color: #AD0000;
+font-style: inherit;">Te_known =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">0.01</span>)  <span class="co" style="color: #5E5E5E;
+font-style: inherit;">1</span>L)  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># surface held at the oven temperature</span></span>
-<span id="cb6-27">fit_free <span class="ot" style="color: #003B4F;
+<span id="cb6-29">fit_free <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">fit_model</span>(<span class="at" style="color: #657422;
 background-color: null;
-font-style: inherit;">Te_sd =</span> <span class="dv" style="color: #AD0000;
+font-style: inherit;">Te_known =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
-font-style: inherit;">100</span>)   <span class="co" style="color: #5E5E5E;
+font-style: inherit;">0</span>L)  <span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># surface temperature estimated from the data</span></span>
-<span id="cb6-28"></span>
-<span id="cb6-29"><span class="co" style="color: #5E5E5E;
+<span id="cb6-30"></span>
+<span id="cb6-31"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># make sure both fits sampled cleanly: no divergences, R-hat, or ESS problems</span></span>
-<span id="cb6-30">sampled_cleanly <span class="ot" style="color: #003B4F;
+<span id="cb6-32">sampled_cleanly <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -2180,29 +2181,29 @@ font-style: inherit;">list</span>(fit_oven, fit_free), <span class="cf" style="c
 background-color: null;
 font-weight: bold;
 font-style: inherit;">function</span>(fit) {</span>
-<span id="cb6-31">  report <span class="ot" style="color: #003B4F;
+<span id="cb6-33">  report <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="cn" style="color: #8f5902;
 background-color: null;
 font-style: inherit;">NULL</span></span>
-<span id="cb6-32">  <span class="fu" style="color: #4758AB;
+<span id="cb6-34">  <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">capture.output</span>(report <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">stanli_diagnose</span>(fit))</span>
-<span id="cb6-33">  <span class="fu" style="color: #4758AB;
+<span id="cb6-35">  <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">grepl</span>(<span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"No problems detected"</span>, report)</span>
-<span id="cb6-34">}, <span class="fu" style="color: #4758AB;
+<span id="cb6-36">}, <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">logical</span>(<span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">1</span>))</span>
-<span id="cb6-35"><span class="fu" style="color: #4758AB;
+<span id="cb6-37"><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">stopifnot</span>(sampled_cleanly)</span></code></pre></div></div>
 </div>
@@ -2233,16 +2234,16 @@ font-style: inherit;">stopifnot</span>(sampled_cleanly)</span></code></pre></div
 <tr class="odd">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">κ = α/R² (per minute)</td>
-<td style="text-align: right;">0.000792</td>
-<td style="text-align: right;">0.000786</td>
-<td style="text-align: right;">0.000799</td>
+<td style="text-align: right;">0.000455</td>
+<td style="text-align: right;">0.000453</td>
+<td style="text-align: right;">0.000456</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">T₀ (°F)</td>
-<td style="text-align: right;">35.7</td>
-<td style="text-align: right;">35.6</td>
-<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">41.6</td>
+<td style="text-align: right;">41.2</td>
+<td style="text-align: right;">42.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface fixed at 325°F</td>
@@ -2254,37 +2255,37 @@ font-style: inherit;">stopifnot</span>(sampled_cleanly)</span></code></pre></div
 <tr class="even">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">σ (°F)</td>
-<td style="text-align: right;">0.644</td>
-<td style="text-align: right;">0.593</td>
-<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">5.05</td>
+<td style="text-align: right;">4.85</td>
+<td style="text-align: right;">5.27</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">κ = α/R² (per minute)</td>
-<td style="text-align: right;">0.00108</td>
-<td style="text-align: right;">0.000962</td>
-<td style="text-align: right;">0.00119</td>
+<td style="text-align: right;">0.000792</td>
+<td style="text-align: right;">0.000786</td>
+<td style="text-align: right;">0.000798</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">T₀ (°F)</td>
-<td style="text-align: right;">35.5</td>
-<td style="text-align: right;">35.4</td>
-<td style="text-align: right;">35.6</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">36.7</td>
+<td style="text-align: right;">37</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">Tₑ (°F)</td>
-<td style="text-align: right;">114</td>
-<td style="text-align: right;">88.2</td>
-<td style="text-align: right;">153</td>
+<td style="text-align: right;">164</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">165</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">σ (°F)</td>
-<td style="text-align: right;">0.604</td>
-<td style="text-align: right;">0.553</td>
-<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">1.35</td>
 </tr>
 </tbody>
 </table>
@@ -2294,7 +2295,7 @@ font-style: inherit;">stopifnot</span>(sampled_cleanly)</span></code></pre></div
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<figcaption>The probe temperature up to row 210 of the data, 58 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, <img src="https://latex.codecogs.com/png.latex?T(0,%20t)">, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.</figcaption>
+<figcaption>The probe temperature up to the first reading of 120°F, 219 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, <img src="https://latex.codecogs.com/png.latex?T(0,%20t)">, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.</figcaption>
 <p><img src="https://dpananos.github.io/posts/2026-12-13-heat/index_files/figure-html/ham-fit-plot-1.png" class="img-fluid figure-img" width="576"></p>
 </figure>
 </div>

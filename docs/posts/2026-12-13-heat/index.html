@@ -249,8 +249,9 @@ window.Quarto = {
    
   <ul>
   <li><a href="#newtons-law-of-cooling" id="toc-newtons-law-of-cooling" class="nav-link active" data-scroll-target="#newtons-law-of-cooling">Newton’s Law of Cooling</a></li>
-  <li><a href="#the-heat-equation-on-a-homogeneous-sphere" id="toc-the-heat-equation-on-a-homogeneous-sphere" class="nav-link" data-scroll-target="#the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</a></li>
   <li><a href="#a-stack-of-shells" id="toc-a-stack-of-shells" class="nav-link" data-scroll-target="#a-stack-of-shells">A Stack of Shells</a></li>
+  <li><a href="#the-heat-equation-on-a-homogeneous-sphere" id="toc-the-heat-equation-on-a-homogeneous-sphere" class="nav-link" data-scroll-target="#the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</a></li>
+  <li><a href="#how-close-are-the-shells" id="toc-how-close-are-the-shells" class="nav-link" data-scroll-target="#how-close-are-the-shells">How Close Are the Shells?</a></li>
   <li><a href="#the-temperature-at-the-tip-of-your-probe" id="toc-the-temperature-at-the-tip-of-your-probe" class="nav-link" data-scroll-target="#the-temperature-at-the-tip-of-your-probe">The Temperature at the Tip of Your Probe</a></li>
   <li><a href="#fitting-your-ham" id="toc-fitting-your-ham" class="nav-link" data-scroll-target="#fitting-your-ham">Fitting Your Ham</a></li>
   </ul>
@@ -291,10 +292,10 @@ window.Quarto = {
 </div>
 <p>But wait; something is wrong. Your data show that the ham you’re heating does not start heating immediately, whereas the solution to the ODE shows that the temperature starts changing immediately. What is the problem here?</p>
 <p>As physicists do, assume your ham is a homogeneous sphere. The heat must diffuse from the exterior to the interior (where I assume your probe was). Our model above is probably good for the bit of ham which is <span class="math inline">\(dx\)</span> inwards from the exterior, but not a general model of how the ham will heat.</p>
-<p>For that, we will need to talk about PDEs, but we will see we can leverage the ham’s symmetry to greatly simplify the problem.</p>
+<p>For that, we need a model of how heat gets from the outside of the ham to the inside. Let’s build the simplest one we can.</p>
 </section>
-<section id="the-heat-equation-on-a-homogeneous-sphere" class="level2">
-<h2 class="anchored" data-anchor-id="the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</h2>
+<section id="a-stack-of-shells" class="level2">
+<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
 <p>We have assumed that the ham is a homogeneous sphere. I will also assume:</p>
 <ul>
 <li><p>Your ham was stored in the fridge long enough to come to a uniform temperature, <span class="math inline">\(T_0\)</span>, throughout the ham.</p></li>
@@ -302,7 +303,29 @@ window.Quarto = {
 <li><p>Your probe is of length <span class="math inline">\(R\)</span>, which also happens to be the radius of the ham, so that the probe’s tip is at the center of the ham.</p></li>
 <li><p>For fun, I will assume your probe also has sensors along the probe, not just at the tip.</p></li>
 </ul>
-<p>Let’s start with the heat equation as a partial differential equation (PDE). The heat equation is</p>
+<p>Chop the ham into <span class="math inline">\(M\)</span> concentric shells, each one with the same thickness, and give each shell a single temperature. The innermost shell is a small ball at the center of the ham, where the tip of your probe is, and the outermost shell is the oven, which is held at <span class="math inline">\(T_e\)</span> forever. Heat can only move between shells that touch, and when it does it follows Newton’s law of cooling again, only now between neighbours instead of between the ham and the oven: heat flows from the hotter shell to the colder one at a rate proportional to the difference in their temperatures. Two things are new. The surface between two shells gets bigger the farther it is from the center, and more heat can pass through a bigger surface. And the same amount of heat changes the temperature of a small shell more than a big one, so the temperature of a shell changes in proportion to the heat it receives divided by its volume. For the center to heat up, heat has to make its way through every shell in between, one after the other, so the center can’t start heating immediately, just like your data.</p>
+<p>Let’s use the same non-dimensional temperature as before, <span class="math inline">\(y = (T_e - T) / (T_e - T_0)\)</span>, so that <span class="math inline">\(y = 1\)</span> is the temperature of the fridge and <span class="math inline">\(y = 0\)</span> is the temperature of the oven. Let <span class="math inline">\(y_j(t)\)</span> be the value of <span class="math inline">\(y\)</span> in shell <span class="math inline">\(j = 0, 1, \ldots, M - 1\)</span>, where shell <span class="math inline">\(j\)</span> is <span class="math inline">\(j\)</span> shell thicknesses from the center, and <span class="math inline">\(y_M = 0\)</span> is the oven. Measure all lengths in shell thicknesses. The faces of shell <span class="math inline">\(j\)</span> are then half a shell thickness either side, at <span class="math inline">\(j \pm \tfrac{1}{2}\)</span>. A face at distance <span class="math inline">\(r\)</span> from the center has an area proportional to <span class="math inline">\(r^2\)</span>, and shell <span class="math inline">\(j\)</span> has a volume proportional to <span class="math inline">\(V_j = \left[ (j + \tfrac{1}{2})^3 - (j - \tfrac{1}{2})^3 \right] / 3\)</span>, with the same constant of proportionality in both (it cancels). Let <span class="math inline">\(k\)</span> be the rate constant for heat passing between neighbouring shells, which plays the same role as the <span class="math inline">\(k\)</span> in Newton’s law of cooling. Balancing the heat through the two faces of shell <span class="math inline">\(j\)</span> against the change in its temperature gives</p>
+<p><span class="math display">\[ \dfrac{d y_j}{d t} = k \, \dfrac{(j + \tfrac{1}{2})^2 \left(y_{j+1} - y_j\right) - (j - \tfrac{1}{2})^2 \left(y_j - y_{j-1}\right)}{V_j} \&gt;, \quad j = 1, \ldots, M - 1 \&gt;, \]</span></p>
+<p>and <span class="math inline">\(d y_0 / d t = 6 k (y_1 - y_0)\)</span> for the center, since it has no inner face. Each of these is a Newton’s law of cooling ODE, and together they are a linear system, <span class="math inline">\(\mathbf{y}' = k A \mathbf{y}\)</span> with <span class="math inline">\(\mathbf{y}(0) = \mathbf{1}\)</span>, where <span class="math inline">\(A\)</span> is a tridiagonal matrix that only depends on how many shells there are.</p>
+<p>So far <span class="math inline">\(k\)</span> is the rate between two neighbouring shells, but a ham is a ham whether we cut it into 10 shells or 250, and we want it to heat the same way either way. Thinner shells have to pass heat to each other faster to make that work. The heat crossing a face is proportional to the area of the face divided by the distance it has to cross, which is one shell thickness, and the temperature change that heat produces is the heat divided by the volume of the shell. Doing that bookkeeping for a ham that is <span class="math inline">\(M\)</span> shells thick says that <span class="math inline">\(k\)</span> must grow like <span class="math inline">\(M^2\)</span>, so write <span class="math inline">\(k = M^2 K\)</span>. Now <span class="math inline">\(K\)</span> is a rate constant for the whole ham, and it plays the same role that <span class="math inline">\(k\)</span> did in Newton’s law of cooling. Using the same non-dimensional time as before, but with the whole-ham rate, <span class="math inline">\(\tau = K t\)</span>, the solution is a matrix exponential</p>
+<p><span class="math display">\[ \mathbf{y}(\tau) = \exp\left(M^2 A \tau\right) \mathbf{1} \&gt;. \]</span></p>
+<p>The figure below shows the temperature of the center shell, <span class="math inline">\(y_0(\tau)\)</span>, for hams made of 10, 50, 100, and 250 shells.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<figcaption>The temperature fraction at the center of a ham made of 10, 50, 100, and 250 shells, <span class="math inline">\(y_0(\tau)\)</span> with <span class="math inline">\(\tau = Kt\)</span>, solved with a matrix exponential. Unlike the ODE from Newton’s law of cooling, the center stays near its initial temperature for a while before it starts to heat, and the curves bunch together as the number of shells grows.</figcaption>
+<p><img src="index_files/figure-html/shell-core-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The curves are nearly on top of each other. Ten shells is already within 0.01 of 250 shells everywhere, and the only place you can tell the curves apart is where they first bend away from the initial temperature. Still, more shells means thinner shells, which is more accurate, so what we really want is the answer for infinitely many infinitesimally thin shells. We can’t write down an ODE for each of infinitely many shells, but we don’t have to. There is a more general approach that is equivalent to exactly that.</p>
+</section>
+<section id="the-heat-equation-on-a-homogeneous-sphere" class="level2">
+<h2 class="anchored" data-anchor-id="the-heat-equation-on-a-homogeneous-sphere">The Heat Equation on a Homogeneous Sphere</h2>
+<p>The more general approach is the heat equation, which describes a ham made of infinitely many infinitesimally thin shells, under the same assumptions as before.</p>
+<p>The heat equation is a partial differential equation (PDE), and it is</p>
 <p><span class="math display">\[ \dfrac{\partial T(\mathbf{x}, t)}{\partial t} = \alpha \nabla^2 T(\mathbf{x}, t) = \alpha \sum_{j} \dfrac{\partial^2 T}{\partial x_j^2} \&gt;.\]</span></p>
 <p>I’m skipping <em>a lot</em> of physics here, but if you stare hard enough you can convince yourself that the rate of change in temperature at the point <span class="math inline">\(\mathbf{x}\)</span> in the ham at time <span class="math inline">\(t\)</span> is proportional to the curvature of <span class="math inline">\(T(\mathbf{x}, t)\)</span>; when the curvature is low, the temperature at <span class="math inline">\(\mathbf{x}\)</span> is close to the average of its surroundings, so the heat flowing in balances the heat flowing out and the temperature at <span class="math inline">\(\mathbf{x}\)</span> barely changes. The initial boundary value problem can thus be stated as</p>
 <p><span class="math display">\[
@@ -431,18 +454,18 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <p><span class="math display">\[ y(z, \tau) = \dfrac{u(z, \tau)}{z} = \sum_{n=1}^{\infty} \dfrac{2(-1)^{n+1}}{n\pi} \dfrac{\sin(n\pi z)}{z}\, e^{-n^2\pi^2\tau} \&gt;. \]</span></p>
 <p>At the center, <span class="math inline">\(z = 0\)</span>, this is <span class="math inline">\(0/0\)</span>, so we take the limit instead. First, take a look at the interactive figure below. I’ve sliced your ham in half so you can get an idea of how the temperature changes both radially and in time; drag the slider to move through time.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="392" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 391;"><span id="cb1-392"><a href="#cb1-392" aria-hidden="true" tabindex="-1"></a><span class="co">// y(z, tau): the series solution.  At z = 0, sin(n pi z) / (n pi z) -&gt; 1.</span></span>
-<span id="cb1-393"><a href="#cb1-393" aria-hidden="true" tabindex="-1"></a>yFraction <span class="op">=</span> <span class="kw">function</span>(z<span class="op">,</span> tau<span class="op">,</span> nTerms <span class="op">=</span> <span class="dv">400</span>) {</span>
-<span id="cb1-394"><a href="#cb1-394" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (tau <span class="op">&lt;=</span> <span class="dv">0</span>) <span class="cf">return</span> z <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-395"><a href="#cb1-395" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> s <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-396"><a href="#cb1-396" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> n <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> nTerms<span class="op">;</span> n<span class="op">++</span>) {</span>
-<span id="cb1-397"><a href="#cb1-397" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> decay <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="op">-</span>n <span class="op">*</span> n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> tau)<span class="op">;</span></span>
-<span id="cb1-398"><a href="#cb1-398" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (decay <span class="op">&lt;</span> <span class="fl">1e-14</span>) <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb1-399"><a href="#cb1-399" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sinc <span class="op">=</span> z <span class="op">&lt;</span> <span class="fl">1e-9</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> z) <span class="op">/</span> (n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> z)<span class="op">;</span></span>
-<span id="cb1-400"><a href="#cb1-400" aria-hidden="true" tabindex="-1"></a>    s <span class="op">+=</span> <span class="dv">2</span> <span class="op">*</span> (n <span class="op">%</span> <span class="dv">2</span> <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="op">-</span><span class="dv">1</span>) <span class="op">*</span> sinc <span class="op">*</span> decay<span class="op">;</span></span>
-<span id="cb1-401"><a href="#cb1-401" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-402"><a href="#cb1-402" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> s<span class="op">;</span></span>
-<span id="cb1-403"><a href="#cb1-403" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="468" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 467;"><span id="cb1-468"><a href="#cb1-468" aria-hidden="true" tabindex="-1"></a><span class="co">// y(z, tau): the series solution.  At z = 0, sin(n pi z) / (n pi z) -&gt; 1.</span></span>
+<span id="cb1-469"><a href="#cb1-469" aria-hidden="true" tabindex="-1"></a>yFraction <span class="op">=</span> <span class="kw">function</span>(z<span class="op">,</span> tau<span class="op">,</span> nTerms <span class="op">=</span> <span class="dv">400</span>) {</span>
+<span id="cb1-470"><a href="#cb1-470" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (tau <span class="op">&lt;=</span> <span class="dv">0</span>) <span class="cf">return</span> z <span class="op">&lt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-471"><a href="#cb1-471" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> s <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-472"><a href="#cb1-472" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> n <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> nTerms<span class="op">;</span> n<span class="op">++</span>) {</span>
+<span id="cb1-473"><a href="#cb1-473" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> decay <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="op">-</span>n <span class="op">*</span> n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> tau)<span class="op">;</span></span>
+<span id="cb1-474"><a href="#cb1-474" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (decay <span class="op">&lt;</span> <span class="fl">1e-14</span>) <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb1-475"><a href="#cb1-475" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sinc <span class="op">=</span> z <span class="op">&lt;</span> <span class="fl">1e-9</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> z) <span class="op">/</span> (n <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> z)<span class="op">;</span></span>
+<span id="cb1-476"><a href="#cb1-476" aria-hidden="true" tabindex="-1"></a>    s <span class="op">+=</span> <span class="dv">2</span> <span class="op">*</span> (n <span class="op">%</span> <span class="dv">2</span> <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="op">-</span><span class="dv">1</span>) <span class="op">*</span> sinc <span class="op">*</span> decay<span class="op">;</span></span>
+<span id="cb1-477"><a href="#cb1-477" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-478"><a href="#cb1-478" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> s<span class="op">;</span></span>
+<span id="cb1-479"><a href="#cb1-479" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -450,9 +473,9 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="407" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 406;"><span id="cb2-407"><a href="#cb2-407" aria-hidden="true" tabindex="-1"></a>viewof tau <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.4</span>]<span class="op">,</span> {</span>
-<span id="cb2-408"><a href="#cb2-408" aria-hidden="true" tabindex="-1"></a>  <span class="dt">value</span><span class="op">:</span> <span class="fl">0.03</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.0005</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Time, τ = αt/R²"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">480</span></span>
-<span id="cb2-409"><a href="#cb2-409" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="483" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 482;"><span id="cb2-483"><a href="#cb2-483" aria-hidden="true" tabindex="-1"></a>viewof tau <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.4</span>]<span class="op">,</span> {</span>
+<span id="cb2-484"><a href="#cb2-484" aria-hidden="true" tabindex="-1"></a>  <span class="dt">value</span><span class="op">:</span> <span class="fl">0.03</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.0005</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Time, τ = αt/R²"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">480</span></span>
+<span id="cb2-485"><a href="#cb2-485" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="declaration">
 
@@ -460,16 +483,16 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="414" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 413;"><span id="cb3-414"><a href="#cb3-414" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="dv">300</span>  <span class="co">// width of the slice, in pixels</span></span>
-<span id="cb3-415"><a href="#cb3-415" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-416"><a href="#cb3-416" aria-hidden="true" tabindex="-1"></a><span class="co">// one persistent canvas, redrawn whenever the slider moves</span></span>
-<span id="cb3-417"><a href="#cb3-417" aria-hidden="true" tabindex="-1"></a>sliceCanvas <span class="op">=</span> {</span>
-<span id="cb3-418"><a href="#cb3-418" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> dpr <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="at">devicePixelRatio</span> <span class="op">||</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb3-419"><a href="#cb3-419" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> canvas <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">"canvas"</span>)<span class="op">;</span></span>
-<span id="cb3-420"><a href="#cb3-420" aria-hidden="true" tabindex="-1"></a>  canvas<span class="op">.</span><span class="at">width</span> <span class="op">=</span> canvas<span class="op">.</span><span class="at">height</span> <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(size <span class="op">*</span> dpr)<span class="op">;</span></span>
-<span id="cb3-421"><a href="#cb3-421" aria-hidden="true" tabindex="-1"></a>  canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">width</span> <span class="op">=</span> canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">height</span> <span class="op">=</span> size <span class="op">+</span> <span class="st">"px"</span><span class="op">;</span></span>
-<span id="cb3-422"><a href="#cb3-422" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> canvas<span class="op">;</span></span>
-<span id="cb3-423"><a href="#cb3-423" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="490" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 489;"><span id="cb3-490"><a href="#cb3-490" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="dv">300</span>  <span class="co">// width of the slice, in pixels</span></span>
+<span id="cb3-491"><a href="#cb3-491" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-492"><a href="#cb3-492" aria-hidden="true" tabindex="-1"></a><span class="co">// one persistent canvas, redrawn whenever the slider moves</span></span>
+<span id="cb3-493"><a href="#cb3-493" aria-hidden="true" tabindex="-1"></a>sliceCanvas <span class="op">=</span> {</span>
+<span id="cb3-494"><a href="#cb3-494" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> dpr <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="at">devicePixelRatio</span> <span class="op">||</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-495"><a href="#cb3-495" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> canvas <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">"canvas"</span>)<span class="op">;</span></span>
+<span id="cb3-496"><a href="#cb3-496" aria-hidden="true" tabindex="-1"></a>  canvas<span class="op">.</span><span class="at">width</span> <span class="op">=</span> canvas<span class="op">.</span><span class="at">height</span> <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(size <span class="op">*</span> dpr)<span class="op">;</span></span>
+<span id="cb3-497"><a href="#cb3-497" aria-hidden="true" tabindex="-1"></a>  canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">width</span> <span class="op">=</span> canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">height</span> <span class="op">=</span> size <span class="op">+</span> <span class="st">"px"</span><span class="op">;</span></span>
+<span id="cb3-498"><a href="#cb3-498" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> canvas<span class="op">;</span></span>
+<span id="cb3-499"><a href="#cb3-499" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-3-1" data-nodetype="declaration">
@@ -486,60 +509,60 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="426" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 425;"><span id="cb4-426"><a href="#cb4-426" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb4-427"><a href="#cb4-427" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> canvas <span class="op">=</span> sliceCanvas<span class="op">,</span> ctx <span class="op">=</span> canvas<span class="op">.</span><span class="fu">getContext</span>(<span class="st">"2d"</span>)<span class="op">;</span></span>
-<span id="cb4-428"><a href="#cb4-428" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> canvas<span class="op">.</span><span class="at">width</span><span class="op">,</span> c <span class="op">=</span> W <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> rad <span class="op">=</span> <span class="fl">0.94</span> <span class="op">*</span> c<span class="op">,</span> scale <span class="op">=</span> W <span class="op">/</span> size<span class="op">;</span></span>
-<span id="cb4-429"><a href="#cb4-429" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-430"><a href="#cb4-430" aria-hidden="true" tabindex="-1"></a>  <span class="co">// the solution only depends on the radius, so evaluate it once on a fine radial grid</span></span>
-<span id="cb4-431"><a href="#cb4-431" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> M <span class="op">=</span> <span class="dv">600</span><span class="op">;</span></span>
-<span id="cb4-432"><a href="#cb4-432" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> clamp01 <span class="op">=</span> v <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">0</span><span class="op">,</span> v))<span class="op">;</span></span>
-<span id="cb4-433"><a href="#cb4-433" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> colours <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> M <span class="op">+</span> <span class="dv">1</span>}<span class="op">,</span> (_<span class="op">,</span> k) <span class="kw">=&gt;</span></span>
-<span id="cb4-434"><a href="#cb4-434" aria-hidden="true" tabindex="-1"></a>    d3<span class="op">.</span><span class="fu">rgb</span>(d3<span class="op">.</span><span class="fu">interpolateRdYlBu</span>(<span class="fu">clamp01</span>(<span class="fu">yFraction</span>(k <span class="op">/</span> M<span class="op">,</span> tau)))))<span class="op">;</span></span>
-<span id="cb4-435"><a href="#cb4-435" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-436"><a href="#cb4-436" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> img <span class="op">=</span> ctx<span class="op">.</span><span class="fu">createImageData</span>(W<span class="op">,</span> W)<span class="op">;</span></span>
-<span id="cb4-437"><a href="#cb4-437" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> W<span class="op">;</span> j<span class="op">++</span>) {</span>
-<span id="cb4-438"><a href="#cb4-438" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> W<span class="op">;</span> i<span class="op">++</span>) {</span>
-<span id="cb4-439"><a href="#cb4-439" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> r <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">hypot</span>(i <span class="op">+</span> <span class="fl">0.5</span> <span class="op">-</span> c<span class="op">,</span> j <span class="op">+</span> <span class="fl">0.5</span> <span class="op">-</span> c) <span class="op">/</span> rad<span class="op">;</span></span>
-<span id="cb4-440"><a href="#cb4-440" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (r <span class="op">&gt;</span> <span class="dv">1</span>) <span class="cf">continue</span><span class="op">;</span></span>
-<span id="cb4-441"><a href="#cb4-441" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> col <span class="op">=</span> colours[<span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(r <span class="op">*</span> M)]<span class="op">,</span> p <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> (j <span class="op">*</span> W <span class="op">+</span> i)<span class="op">;</span></span>
-<span id="cb4-442"><a href="#cb4-442" aria-hidden="true" tabindex="-1"></a>      img<span class="op">.</span><span class="at">data</span>[p] <span class="op">=</span> col<span class="op">.</span><span class="at">r</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> col<span class="op">.</span><span class="at">g</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">2</span>] <span class="op">=</span> col<span class="op">.</span><span class="at">b</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">3</span>] <span class="op">=</span> <span class="dv">255</span><span class="op">;</span></span>
-<span id="cb4-443"><a href="#cb4-443" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb4-444"><a href="#cb4-444" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb4-445"><a href="#cb4-445" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">clearRect</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> W<span class="op">,</span> W)<span class="op">;</span></span>
-<span id="cb4-446"><a href="#cb4-446" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">putImageData</span>(img<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span>)<span class="op">;</span></span>
-<span id="cb4-447"><a href="#cb4-447" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-448"><a href="#cb4-448" aria-hidden="true" tabindex="-1"></a>  <span class="co">// outline of the ham, and the probe from the center to the surface</span></span>
-<span id="cb4-449"><a href="#cb4-449" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">lineWidth</span> <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> scale<span class="op">;</span></span>
-<span id="cb4-450"><a href="#cb4-450" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">strokeStyle</span> <span class="op">=</span> <span class="st">"#6E3515"</span><span class="op">;</span></span>
-<span id="cb4-451"><a href="#cb4-451" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">arc</span>(c<span class="op">,</span> c<span class="op">,</span> rad<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span>)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">stroke</span>()<span class="op">;</span></span>
-<span id="cb4-452"><a href="#cb4-452" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">strokeStyle</span> <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">;</span> ctx<span class="op">.</span><span class="at">lineWidth</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> scale<span class="op">;</span></span>
-<span id="cb4-453"><a href="#cb4-453" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">moveTo</span>(c<span class="op">,</span> c)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">lineTo</span>(c <span class="op">+</span> rad<span class="op">,</span> c)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">stroke</span>()<span class="op">;</span></span>
-<span id="cb4-454"><a href="#cb4-454" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">fillStyle</span> <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">;</span></span>
-<span id="cb4-455"><a href="#cb4-455" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">arc</span>(c<span class="op">,</span> c<span class="op">,</span> <span class="dv">5</span> <span class="op">*</span> scale<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span>)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">fill</span>()<span class="op">;</span></span>
-<span id="cb4-456"><a href="#cb4-456" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-457"><a href="#cb4-457" aria-hidden="true" tabindex="-1"></a>  <span class="co">// temperature fraction along the probe, from the center (z = 0) to the surface (z = 1)</span></span>
-<span id="cb4-458"><a href="#cb4-458" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tip <span class="op">=</span> {<span class="dt">z</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="fu">yFraction</span>(<span class="dv">0</span><span class="op">,</span> tau)}<span class="op">;</span></span>
-<span id="cb4-459"><a href="#cb4-459" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> along <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> <span class="dv">201</span>}<span class="op">,</span> (_<span class="op">,</span> k) <span class="kw">=&gt;</span> ({<span class="dt">z</span><span class="op">:</span> k <span class="op">/</span> <span class="dv">200</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="fu">yFraction</span>(k <span class="op">/</span> <span class="dv">200</span><span class="op">,</span> tau)}))<span class="op">;</span></span>
-<span id="cb4-460"><a href="#cb4-460" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> profile <span class="op">=</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb4-461"><a href="#cb4-461" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> size <span class="op">+</span> <span class="dv">40</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> size<span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
-<span id="cb4-462"><a href="#cb4-462" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"z = r / R →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
-<span id="cb4-463"><a href="#cb4-463" aria-hidden="true" tabindex="-1"></a>    <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ y(z, τ)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
-<span id="cb4-464"><a href="#cb4-464" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb4-465"><a href="#cb4-465" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(along<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"firebrick"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
-<span id="cb4-466"><a href="#cb4-466" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">dot</span>([tip]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"firebrick"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">5</span>})<span class="op">,</span></span>
-<span id="cb4-467"><a href="#cb4-467" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">text</span>([tip]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`tip: </span><span class="sc">${</span>d<span class="op">.</span><span class="at">y</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})</span>
-<span id="cb4-468"><a href="#cb4-468" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb4-469"><a href="#cb4-469" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
-<span id="cb4-470"><a href="#cb4-470" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> legend <span class="op">=</span> Plot<span class="op">.</span><span class="fu">legend</span>({<span class="dt">color</span><span class="op">:</span> {<span class="dt">type</span><span class="op">:</span> <span class="st">"linear"</span><span class="op">,</span> <span class="dt">scheme</span><span class="op">:</span> <span class="st">"rdylbu"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"y"</span>}<span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">240</span>})<span class="op">;</span></span>
-<span id="cb4-471"><a href="#cb4-471" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-472"><a href="#cb4-472" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;figure style="text-align:center; margin:1rem 0"&gt;</span></span>
-<span id="cb4-473"><a href="#cb4-473" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;figcaption style="margin-bottom:0.5rem"&gt;Cross-section through the center of the ham (left) and the temperature fraction y(z, τ) along the probe (right) at τ = </span><span class="sc">${</span>tau<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">. Blue is still at the fridge temperature (y = 1) and red has reached the oven temperature (y = 0). The red line is the probe, and the dot on the curve marks its tip, at the center of the ham.&lt;/figcaption&gt;</span></span>
-<span id="cb4-474"><a href="#cb4-474" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; justify-content:center"&gt;</span></span>
-<span id="cb4-475"><a href="#cb4-475" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;div&gt;</span><span class="sc">${</span>canvas<span class="sc">}</span><span class="vs">&lt;div style="text-align:center"&gt;</span><span class="sc">${</span>legend<span class="sc">}</span><span class="vs">&lt;/div&gt;&lt;/div&gt;</span></span>
-<span id="cb4-476"><a href="#cb4-476" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;div&gt;</span><span class="sc">${</span>profile<span class="sc">}</span><span class="vs">&lt;/div&gt;</span></span>
-<span id="cb4-477"><a href="#cb4-477" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/div&gt;</span></span>
-<span id="cb4-478"><a href="#cb4-478" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/figure&gt;`</span><span class="op">;</span></span>
-<span id="cb4-479"><a href="#cb4-479" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="502" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 501;"><span id="cb4-502"><a href="#cb4-502" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb4-503"><a href="#cb4-503" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> canvas <span class="op">=</span> sliceCanvas<span class="op">,</span> ctx <span class="op">=</span> canvas<span class="op">.</span><span class="fu">getContext</span>(<span class="st">"2d"</span>)<span class="op">;</span></span>
+<span id="cb4-504"><a href="#cb4-504" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> canvas<span class="op">.</span><span class="at">width</span><span class="op">,</span> c <span class="op">=</span> W <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> rad <span class="op">=</span> <span class="fl">0.94</span> <span class="op">*</span> c<span class="op">,</span> scale <span class="op">=</span> W <span class="op">/</span> size<span class="op">;</span></span>
+<span id="cb4-505"><a href="#cb4-505" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-506"><a href="#cb4-506" aria-hidden="true" tabindex="-1"></a>  <span class="co">// the solution only depends on the radius, so evaluate it once on a fine radial grid</span></span>
+<span id="cb4-507"><a href="#cb4-507" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> M <span class="op">=</span> <span class="dv">600</span><span class="op">;</span></span>
+<span id="cb4-508"><a href="#cb4-508" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> clamp01 <span class="op">=</span> v <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">0</span><span class="op">,</span> v))<span class="op">;</span></span>
+<span id="cb4-509"><a href="#cb4-509" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> colours <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> M <span class="op">+</span> <span class="dv">1</span>}<span class="op">,</span> (_<span class="op">,</span> k) <span class="kw">=&gt;</span></span>
+<span id="cb4-510"><a href="#cb4-510" aria-hidden="true" tabindex="-1"></a>    d3<span class="op">.</span><span class="fu">rgb</span>(d3<span class="op">.</span><span class="fu">interpolateRdYlBu</span>(<span class="fu">clamp01</span>(<span class="fu">yFraction</span>(k <span class="op">/</span> M<span class="op">,</span> tau)))))<span class="op">;</span></span>
+<span id="cb4-511"><a href="#cb4-511" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-512"><a href="#cb4-512" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> img <span class="op">=</span> ctx<span class="op">.</span><span class="fu">createImageData</span>(W<span class="op">,</span> W)<span class="op">;</span></span>
+<span id="cb4-513"><a href="#cb4-513" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> W<span class="op">;</span> j<span class="op">++</span>) {</span>
+<span id="cb4-514"><a href="#cb4-514" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> W<span class="op">;</span> i<span class="op">++</span>) {</span>
+<span id="cb4-515"><a href="#cb4-515" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> r <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">hypot</span>(i <span class="op">+</span> <span class="fl">0.5</span> <span class="op">-</span> c<span class="op">,</span> j <span class="op">+</span> <span class="fl">0.5</span> <span class="op">-</span> c) <span class="op">/</span> rad<span class="op">;</span></span>
+<span id="cb4-516"><a href="#cb4-516" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (r <span class="op">&gt;</span> <span class="dv">1</span>) <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb4-517"><a href="#cb4-517" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> col <span class="op">=</span> colours[<span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(r <span class="op">*</span> M)]<span class="op">,</span> p <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> (j <span class="op">*</span> W <span class="op">+</span> i)<span class="op">;</span></span>
+<span id="cb4-518"><a href="#cb4-518" aria-hidden="true" tabindex="-1"></a>      img<span class="op">.</span><span class="at">data</span>[p] <span class="op">=</span> col<span class="op">.</span><span class="at">r</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> col<span class="op">.</span><span class="at">g</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">2</span>] <span class="op">=</span> col<span class="op">.</span><span class="at">b</span><span class="op">;</span> img<span class="op">.</span><span class="at">data</span>[p <span class="op">+</span> <span class="dv">3</span>] <span class="op">=</span> <span class="dv">255</span><span class="op">;</span></span>
+<span id="cb4-519"><a href="#cb4-519" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-520"><a href="#cb4-520" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-521"><a href="#cb4-521" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">clearRect</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> W<span class="op">,</span> W)<span class="op">;</span></span>
+<span id="cb4-522"><a href="#cb4-522" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">putImageData</span>(img<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb4-523"><a href="#cb4-523" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-524"><a href="#cb4-524" aria-hidden="true" tabindex="-1"></a>  <span class="co">// outline of the ham, and the probe from the center to the surface</span></span>
+<span id="cb4-525"><a href="#cb4-525" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">lineWidth</span> <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> scale<span class="op">;</span></span>
+<span id="cb4-526"><a href="#cb4-526" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">strokeStyle</span> <span class="op">=</span> <span class="st">"#6E3515"</span><span class="op">;</span></span>
+<span id="cb4-527"><a href="#cb4-527" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">arc</span>(c<span class="op">,</span> c<span class="op">,</span> rad<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span>)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">stroke</span>()<span class="op">;</span></span>
+<span id="cb4-528"><a href="#cb4-528" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">strokeStyle</span> <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">;</span> ctx<span class="op">.</span><span class="at">lineWidth</span> <span class="op">=</span> <span class="dv">4</span> <span class="op">*</span> scale<span class="op">;</span></span>
+<span id="cb4-529"><a href="#cb4-529" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">moveTo</span>(c<span class="op">,</span> c)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">lineTo</span>(c <span class="op">+</span> rad<span class="op">,</span> c)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">stroke</span>()<span class="op">;</span></span>
+<span id="cb4-530"><a href="#cb4-530" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="at">fillStyle</span> <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">;</span></span>
+<span id="cb4-531"><a href="#cb4-531" aria-hidden="true" tabindex="-1"></a>  ctx<span class="op">.</span><span class="fu">beginPath</span>()<span class="op">;</span> ctx<span class="op">.</span><span class="fu">arc</span>(c<span class="op">,</span> c<span class="op">,</span> <span class="dv">5</span> <span class="op">*</span> scale<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span>)<span class="op">;</span> ctx<span class="op">.</span><span class="fu">fill</span>()<span class="op">;</span></span>
+<span id="cb4-532"><a href="#cb4-532" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-533"><a href="#cb4-533" aria-hidden="true" tabindex="-1"></a>  <span class="co">// temperature fraction along the probe, from the center (z = 0) to the surface (z = 1)</span></span>
+<span id="cb4-534"><a href="#cb4-534" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tip <span class="op">=</span> {<span class="dt">z</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="fu">yFraction</span>(<span class="dv">0</span><span class="op">,</span> tau)}<span class="op">;</span></span>
+<span id="cb4-535"><a href="#cb4-535" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> along <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> <span class="dv">201</span>}<span class="op">,</span> (_<span class="op">,</span> k) <span class="kw">=&gt;</span> ({<span class="dt">z</span><span class="op">:</span> k <span class="op">/</span> <span class="dv">200</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="fu">yFraction</span>(k <span class="op">/</span> <span class="dv">200</span><span class="op">,</span> tau)}))<span class="op">;</span></span>
+<span id="cb4-536"><a href="#cb4-536" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> profile <span class="op">=</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb4-537"><a href="#cb4-537" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> size <span class="op">+</span> <span class="dv">40</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> size<span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb4-538"><a href="#cb4-538" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"z = r / R →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
+<span id="cb4-539"><a href="#cb4-539" aria-hidden="true" tabindex="-1"></a>    <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ y(z, τ)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb4-540"><a href="#cb4-540" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb4-541"><a href="#cb4-541" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(along<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"firebrick"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb4-542"><a href="#cb4-542" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">dot</span>([tip]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"firebrick"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb4-543"><a href="#cb4-543" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">text</span>([tip]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"z"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`tip: </span><span class="sc">${</span>d<span class="op">.</span><span class="at">y</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})</span>
+<span id="cb4-544"><a href="#cb4-544" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb4-545"><a href="#cb4-545" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb4-546"><a href="#cb4-546" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> legend <span class="op">=</span> Plot<span class="op">.</span><span class="fu">legend</span>({<span class="dt">color</span><span class="op">:</span> {<span class="dt">type</span><span class="op">:</span> <span class="st">"linear"</span><span class="op">,</span> <span class="dt">scheme</span><span class="op">:</span> <span class="st">"rdylbu"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"y"</span>}<span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">240</span>})<span class="op">;</span></span>
+<span id="cb4-547"><a href="#cb4-547" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-548"><a href="#cb4-548" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;figure style="text-align:center; margin:1rem 0"&gt;</span></span>
+<span id="cb4-549"><a href="#cb4-549" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;figcaption style="margin-bottom:0.5rem"&gt;Cross-section through the center of the ham (left) and the temperature fraction y(z, τ) along the probe (right) at τ = </span><span class="sc">${</span>tau<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">. Blue is still at the fridge temperature (y = 1) and red has reached the oven temperature (y = 0). The red line is the probe, and the dot on the curve marks its tip, at the center of the ham.&lt;/figcaption&gt;</span></span>
+<span id="cb4-550"><a href="#cb4-550" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; justify-content:center"&gt;</span></span>
+<span id="cb4-551"><a href="#cb4-551" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;div&gt;</span><span class="sc">${</span>canvas<span class="sc">}</span><span class="vs">&lt;div style="text-align:center"&gt;</span><span class="sc">${</span>legend<span class="sc">}</span><span class="vs">&lt;/div&gt;&lt;/div&gt;</span></span>
+<span id="cb4-552"><a href="#cb4-552" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;div&gt;</span><span class="sc">${</span>profile<span class="sc">}</span><span class="vs">&lt;/div&gt;</span></span>
+<span id="cb4-553"><a href="#cb4-553" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/div&gt;</span></span>
+<span id="cb4-554"><a href="#cb4-554" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/figure&gt;`</span><span class="op">;</span></span>
+<span id="cb4-555"><a href="#cb4-555" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="expression">
 
@@ -563,14 +586,9 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <p><span class="math display">\[ T(0, t) = T_e - (T_e - T_0) \sum_{n=1}^{\infty} 2(-1)^{n+1} \exp\left(-\dfrac{n^2\pi^2\alpha t}{R^2}\right) \&gt;. \]</span></p>
 <p>You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, <span class="math inline">\(\alpha\)</span>.</p>
 </section>
-<section id="a-stack-of-shells" class="level2">
-<h2 class="anchored" data-anchor-id="a-stack-of-shells">A Stack of Shells</h2>
-<p>The solution above is a sum of decaying exponentials, which suggests we might not need a PDE at all. Instead, chop the ham into <span class="math inline">\(M\)</span> concentric shells (say 200) and give each shell a single temperature. Heat can only move between shells that touch, from hot to cold, at a rate proportional to the area of the surface between them and the difference in their temperatures. The temperature of a shell changes in proportion to how much heat it receives divided by its volume (its heat capacity). The outermost shell is the oven, which is held at <span class="math inline">\(y = 0\)</span> forever, so the shells inside simply relax towards it.</p>
-<p>Let <span class="math inline">\(y_k(\tau)\)</span> be the temperature fraction of shell <span class="math inline">\(k = 0, 1, \ldots, M - 1\)</span>, centered at <span class="math inline">\(z_k = k h\)</span> with thickness <span class="math inline">\(h = 1/M\)</span> (shell <span class="math inline">\(0\)</span> is a small ball at the center). The faces of shell <span class="math inline">\(k\)</span> are at <span class="math inline">\(z_{k \pm 1/2} = (k \pm \tfrac{1}{2}) h\)</span>, and balancing the heat through the two faces against the change in heat content gives</p>
-<p><span class="math display">\[ \dfrac{d y_k}{d \tau} = \dfrac{z_{k+1/2}^2 \left(y_{k+1} - y_k\right) - z_{k-1/2}^2 \left(y_k - y_{k-1}\right)}{h\, V_k} \&gt;, \qquad V_k = \dfrac{z_{k+1/2}^3 - z_{k-1/2}^3}{3} \&gt;, \]</span></p>
-<p>with <span class="math inline">\(y_M = 0\)</span> for the oven, and <span class="math inline">\(d y_0 / d\tau = 6 (y_1 - y_0) / h^2\)</span> for the center since it has no inner face. This is a linear system of ODEs, <span class="math inline">\(\mathbf{y}' = A \mathbf{y}\)</span> with <span class="math inline">\(\mathbf{y}(0) = \mathbf{1}\)</span>, where <span class="math inline">\(A\)</span> is a tridiagonal matrix, so the solution is a matrix exponential</p>
-<p><span class="math display">\[ \mathbf{y}(\tau) = \exp\left(A \tau\right) \mathbf{1} \&gt;. \]</span></p>
-<p>The figure below compares the center shell, <span class="math inline">\(y_0(\tau)\)</span>, to the series solution.</p>
+<section id="how-close-are-the-shells" class="level2">
+<h2 class="anchored" data-anchor-id="how-close-are-the-shells">How Close Are the Shells?</h2>
+<p>The stack of shells from earlier should get closer to the series solution as we add shells, since it is the heat equation discretized in space. To compare them we need to put time on the same scale. The shells’ time is <span class="math inline">\(\tau = K t\)</span> and the series’ time is <span class="math inline">\(\tau = \alpha t / R^2\)</span>, so the two match when the whole-ham rate is <span class="math inline">\(K = \alpha / R^2\)</span>. For a single pair of neighbouring shells, a ham of radius <span class="math inline">\(R\)</span> cut into shells of thickness <span class="math inline">\(h = R / M\)</span> then passes heat at <span class="math inline">\(k = M^2 K = \alpha / h^2\)</span>, which is the <span class="math inline">\(k \propto M^2\)</span> from before with the constant filled in. The figure below compares the center shell, <span class="math inline">\(y_0(\tau)\)</span>, from 200 shells to the series solution.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -581,7 +599,7 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 </div>
 </div>
 </div>
-<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The shell model is just the PDE discretized in space, so we expect it to converge to the series as the shells get thinner. The largest disagreement is around <span class="math inline">\(\tau \approx 0.06\)</span>, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
+<p>The two agree to within 2.5e-05 (in the absolute temperature fraction) over the whole curve. The largest disagreement is around <span class="math inline">\(\tau \approx 0.06\)</span>, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -603,7 +621,7 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 </section>
 <section id="fitting-your-ham" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-your-ham">Fitting Your Ham</h2>
-<p>Now to the data you shared. The model has one physics parameter, <span class="math inline">\(\kappa = \alpha / R^2\)</span> (per minute), plus the initial temperature of the ham, <span class="math inline">\(T_0\)</span>, the temperature the surface is held at, <span class="math inline">\(T_e\)</span>, and the noise in the probe, <span class="math inline">\(\sigma\)</span>. Your notes say the ham cooked at 325°F until it “hit 210”, and then you turned the oven up to 425°F. The probe never read more than 138°F, so that can’t be a temperature, and I take it to mean row 210 of the file, which is 58 minutes into the recording.</p>
+<p>Now to the data you shared. The model has one physics parameter, <span class="math inline">\(\kappa = \alpha / R^2\)</span> (per minute), plus the initial temperature of the ham, <span class="math inline">\(T_0\)</span>, the temperature the surface is held at, <span class="math inline">\(T_e\)</span>, and the noise in the probe, <span class="math inline">\(\sigma\)</span>. Your notes say the ham cooked at 325°F until the probe hit 120°F, and then you turned the oven up to 425°F, so the oven temperature was only constant up to that point. I only use the readings up to the first time the probe reads 120°F, which is 219 minutes into the recording, and I assume the ham went into the oven when the recording started.</p>
 <p>I fit the model in Stan with stanli, twice. In the first fit, the surface of the ham is held at the oven temperature, <span class="math inline">\(T_e = 325\)</span>°F. In the second, I let the data estimate <span class="math inline">\(T_e\)</span>. You can see parameter estimates for each model below in the table.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
@@ -625,78 +643,68 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">// and the temperature is T(0, t) = Te - (Te - T0) * y(0, kappa * t), where y(0, tau) is the</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">// fraction of the initial temperature gap that remains at the center,</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">//   late times:   y(0, tau) = 2 * sum_{n &gt;= 1} (-1)^(n + 1) exp(-n^2 pi^2 tau)</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">//   early times:  y(0, tau) = 1 - 2 / sqrt(pi tau) * sum_{m &gt;= 0} exp(-(2m + 1)^2 / (4 tau))</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">// The two forms are the same function, but each converges quickly in its own regime, so we</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">// switch between them at tau = 3 / (4 pi).</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">//   y(0, tau) = 2 * sum_{n &gt;= 1} (-1)^(n + 1) exp(-n^2 pi^2 tau).</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Sixty terms are enough for any tau &gt;= 1e-3 (the first neglected term is below 1e-15).  For</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">// smaller tau the center has not felt anything yet, since 1 - y(0, tau) is below exp(-250), so we</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">// clamp tau at 1e-3, which returns 1 to double precision and has a zero gradient there.</span></span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">functions</span> {</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> core_fraction(<span class="dt">real</span> tau) {</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The center has not felt anything yet: 1 - y(0, tau) is below exp(-250), far under double</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="co">// precision.  Returning 1 also avoids evaluating 0 * infinity (a NaN gradient) as tau -&gt; 0.</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (tau &lt; <span class="fl">1e-3</span>) {</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="dv">1</span>;</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (tau &lt; <span class="fl">3.0</span> / (<span class="dv">4</span> * pi())) {</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">real</span> early = <span class="dv">0</span>;</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (m <span class="cf">in</span> <span class="dv">0</span>:<span class="dv">10</span>) {</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        early += exp(-square(<span class="dv">2</span> * m + <span class="dv">1</span>) / (<span class="dv">4</span> * tau));</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      }</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="dv">1</span> - <span class="dv">2</span> / sqrt(pi() * tau) * early;</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">real</span> late = <span class="dv">0</span>;</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span>:<span class="dv">60</span>) {</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>      late += (n % <span class="dv">2</span> == <span class="dv">1</span> ? <span class="dv">1</span> : -<span class="dv">1</span>) * exp(-square(n) * square(pi()) * tau);</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2</span> * late;</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; N;</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N] time;      <span class="co">// time since the probe started recording</span></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] temp;               <span class="co">// probe temperature</span></span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> T0_mean;                 <span class="co">// prior for the initial temperature of the ham</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; T0_sd;</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> Te_mean;                 <span class="co">// prior for the temperature the surface is held at</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; Te_sd;</span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; N_grid;          <span class="co">// times at which to draw the fitted curve</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N_grid] time_grid;</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=-<span class="dv">20</span>, <span class="kw">upper</span>=<span class="dv">0</span>&gt; log_kappa;  <span class="co">// log(alpha / R^2); bounded so exp() cannot overflow</span></span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> T0;</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> Te;</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; sigma;</span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; kappa = exp(log_kappa);</span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  log_kappa ~ normal(-<span class="dv">8</span>, <span class="fl">1.5</span>);  <span class="co">// median 3e-4, a 95% interval of about 2e-5 to 7e-3 per time unit</span></span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>  T0 ~ normal(T0_mean, T0_sd);</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>  Te ~ normal(Te_mean, Te_sd);</span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>  sigma ~ normal(<span class="dv">0</span>, <span class="dv">3</span>);</span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] mu;</span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span>:N) {</span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    mu[i] = Te - (Te - T0) * core_fraction(kappa * time[i]);</span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>  temp ~ normal(mu, sigma);</span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N_grid] mu_grid;       <span class="co">// the fitted temperature at the center of the ham</span></span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N_grid] y_grid_rep;    <span class="co">// a new probe reading at the same times (posterior predictive)</span></span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span>:N_grid) {</span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>    mu_grid[i] = Te - (Te - T0) * core_fraction(kappa * time_grid[i]);</span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>    y_grid_rep[i] = normal_rng(mu_grid[i], sigma);</span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell">
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="co">// y(0, tau) for a whole vector of tau at once, as one matrix of exponentials</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span> core_fraction(<span class="dt">vector</span> tau) {</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> n_terms = <span class="dv">60</span>;</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">vector</span>[n_terms] n2pi2 = square(linspaced_vector(n_terms, <span class="dv">1</span>, n_terms)) * square(pi());</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">vector</span>[n_terms] sign;  <span class="co">// (-1)^(n + 1)</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (n <span class="cf">in</span> <span class="dv">1</span>:n_terms) {</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>      sign[n] = n % <span class="dv">2</span> == <span class="dv">1</span> ? <span class="dv">1</span> : -<span class="dv">1</span>;</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2</span> * (exp(-fmax(tau, <span class="fl">1e-3</span>) * n2pi2') * sign);</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; N;</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N] time;      <span class="co">// time since the probe started recording</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] temp;               <span class="co">// probe temperature</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> T0_mean;                 <span class="co">// prior for the initial temperature of the ham</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; T0_sd;</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>, <span class="kw">upper</span>=<span class="dv">1</span>&gt; Te_known;  <span class="co">// 1: the surface is held at exactly Te_mean; 0: estimate it</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> Te_mean;                 <span class="co">// the surface temperature, or the center of its prior</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; Te_sd;          <span class="co">// the spread of its prior (unused when Te_known = 1)</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; N_grid;          <span class="co">// times at which to draw the fitted curve</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N_grid] time_grid;</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=-<span class="dv">20</span>, <span class="kw">upper</span>=<span class="dv">0</span>&gt; log_kappa;  <span class="co">// log(alpha / R^2); bounded so exp() cannot overflow</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> T0;</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[Te_known ? <span class="dv">0</span> : <span class="dv">1</span>] Te_free;    <span class="co">// nothing to sample when the surface temperature is known</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; sigma;</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; kappa = exp(log_kappa);</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> Te;</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (Te_known) {</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    Te = Te_mean;</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    Te = Te_free[<span class="dv">1</span>];</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>  log_kappa ~ normal(-<span class="dv">8</span>, <span class="fl">1.5</span>);  <span class="co">// median 3e-4, a 95% interval of about 2e-5 to 7e-3 per time unit</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  T0 ~ normal(T0_mean, T0_sd);</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  Te_free ~ normal(Te_mean, Te_sd);</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>  sigma ~ normal(<span class="dv">0</span>, <span class="dv">3</span>);</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>  temp ~ normal(Te - (Te - T0) * core_fraction(kappa * time), sigma);</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N_grid] mu_grid = Te - (Te - T0) * core_fraction(kappa * time_grid);  <span class="co">// the fitted curve</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N_grid] y_grid_rep = to_vector(normal_rng(mu_grid, sigma));  <span class="co">// new readings (posterior predictive)</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell" data-cache.extra="0e97cf06c5820b6393c10f017cae9b63">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># probe readings from https://gist.github.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">"https://gist.githubusercontent.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e/raw/708ec1e454ae648139aefa97b279924a1e30071b/temps.csv"</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>temps <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(url, <span class="at">col_names =</span> <span class="fu">c</span>(<span class="st">"stamp"</span>, <span class="st">"temp"</span>), <span class="at">skip =</span> <span class="dv">1</span>, <span class="at">na =</span> <span class="st">"--"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
@@ -705,33 +713,35 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">minutes =</span> <span class="fu">as.numeric</span>(<span class="fu">difftime</span>(time, <span class="fu">min</span>(time[<span class="sc">!</span><span class="fu">is.na</span>(temp)]), <span class="at">units =</span> <span class="st">"mins"</span>))</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The notes say the ham cooked at 325 F "until it hit 210", after which the oven went up to 425 F.</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># We take that to mean row 210 of the file, so only the readings up to then have a constant oven.</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>oven_change <span class="ot">&lt;-</span> temps<span class="sc">$</span>minutes[<span class="dv">210</span>]</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>heating <span class="ot">&lt;-</span> <span class="fu">filter</span>(temps, <span class="sc">!</span><span class="fu">is.na</span>(temp), minutes <span class="sc">&lt;=</span> oven_change)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fu">ceiling</span>(oven_change), <span class="at">by =</span> <span class="dv">1</span>)  <span class="co"># times at which to draw the fitted curve</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>fit_model <span class="ot">&lt;-</span> <span class="cf">function</span>(Te_sd) {</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  stan_data <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">N =</span> <span class="fu">nrow</span>(heating), <span class="at">time =</span> heating<span class="sc">$</span>minutes, <span class="at">temp =</span> heating<span class="sc">$</span>temp,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">T0_mean =</span> <span class="dv">35</span>, <span class="at">T0_sd =</span> <span class="dv">2</span>,           <span class="co"># the probe read 35-36 F before anything happened</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">Te_mean =</span> <span class="dv">325</span>, <span class="at">Te_sd =</span> Te_sd,      <span class="co"># the oven was set to 325 F</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">N_grid =</span> <span class="fu">length</span>(grid), <span class="at">time_grid =</span> grid</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">stanli_model</span>(<span class="at">file =</span> <span class="fu">post_file</span>(<span class="st">"ham.stan"</span>), <span class="at">data =</span> stan_data)</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_model</span>(m, <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">parallel_chains =</span> <span class="dv">4</span>, <span class="at">warmup =</span> <span class="dv">1000</span>, <span class="at">samples =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">delta =</span> <span class="fl">0.95</span>, <span class="at">refresh =</span> <span class="dv">0</span>)</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>fit_oven <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(<span class="at">Te_sd =</span> <span class="fl">0.01</span>)  <span class="co"># surface held at the oven temperature</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>fit_free <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(<span class="at">Te_sd =</span> <span class="dv">100</span>)   <span class="co"># surface temperature estimated from the data</span></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="co"># make sure both fits sampled cleanly: no divergences, R-hat, or ESS problems</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>sampled_cleanly <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">list</span>(fit_oven, fit_free), <span class="cf">function</span>(fit) {</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  report <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">capture.output</span>(report <span class="ot">&lt;-</span> <span class="fu">stanli_diagnose</span>(fit))</span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">grepl</span>(<span class="st">"No problems detected"</span>, report)</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(sampled_cleanly)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The notes say the ham cooked at 325 F until the probe hit 120 F, after which the oven went up to</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 425 F, so we keep the rows up to the first reading of 120 F, while the oven was at a constant 325 F.</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>first_120 <span class="ot">&lt;-</span> <span class="fu">which</span>(temps<span class="sc">$</span>temp <span class="sc">&gt;=</span> <span class="dv">120</span>)[<span class="dv">1</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>oven_change <span class="ot">&lt;-</span> temps<span class="sc">$</span>minutes[first_120]</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>heating <span class="ot">&lt;-</span> <span class="fu">filter</span>(temps[<span class="fu">seq_len</span>(first_120), ], <span class="sc">!</span><span class="fu">is.na</span>(temp))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fu">ceiling</span>(oven_change), <span class="at">by =</span> <span class="dv">1</span>)  <span class="co"># times at which to draw the fitted curve</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>fit_model <span class="ot">&lt;-</span> <span class="cf">function</span>(Te_known) {</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  stan_data <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">N =</span> <span class="fu">nrow</span>(heating), <span class="at">time =</span> heating<span class="sc">$</span>minutes, <span class="at">temp =</span> heating<span class="sc">$</span>temp,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">T0_mean =</span> <span class="dv">35</span>, <span class="at">T0_sd =</span> <span class="dv">2</span>,           <span class="co"># the probe read 35-36 F before anything happened</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">Te_known =</span> Te_known,               <span class="co"># 1: the surface is held at exactly Te_mean, 0: estimate it</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Te_mean =</span> <span class="dv">325</span>, <span class="at">Te_sd =</span> <span class="dv">100</span>,        <span class="co"># the oven was set to 325 F</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">N_grid =</span> <span class="fu">length</span>(grid), <span class="at">time_grid =</span> grid</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">stanli_model</span>(<span class="at">file =</span> <span class="fu">post_file</span>(<span class="st">"ham.stan"</span>), <span class="at">data =</span> stan_data)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_model</span>(m, <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">parallel_chains =</span> <span class="dv">4</span>, <span class="at">warmup =</span> <span class="dv">1000</span>, <span class="at">samples =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">delta =</span> <span class="fl">0.95</span>, <span class="at">refresh =</span> <span class="dv">0</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>fit_oven <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(<span class="at">Te_known =</span> <span class="dv">1</span>L)  <span class="co"># surface held at the oven temperature</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>fit_free <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(<span class="at">Te_known =</span> <span class="dv">0</span>L)  <span class="co"># surface temperature estimated from the data</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="co"># make sure both fits sampled cleanly: no divergences, R-hat, or ESS problems</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>sampled_cleanly <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">list</span>(fit_oven, fit_free), <span class="cf">function</span>(fit) {</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  report <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">capture.output</span>(report <span class="ot">&lt;-</span> <span class="fu">stanli_diagnose</span>(fit))</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">grepl</span>(<span class="st">"No problems detected"</span>, report)</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(sampled_cleanly)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -760,16 +770,16 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <tr class="odd">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">κ = α/R² (per minute)</td>
-<td style="text-align: right;">0.000792</td>
-<td style="text-align: right;">0.000786</td>
-<td style="text-align: right;">0.000799</td>
+<td style="text-align: right;">0.000455</td>
+<td style="text-align: right;">0.000453</td>
+<td style="text-align: right;">0.000456</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">T₀ (°F)</td>
-<td style="text-align: right;">35.7</td>
-<td style="text-align: right;">35.6</td>
-<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">41.6</td>
+<td style="text-align: right;">41.2</td>
+<td style="text-align: right;">42.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface fixed at 325°F</td>
@@ -781,37 +791,37 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <tr class="even">
 <td style="text-align: left;">Surface fixed at 325°F</td>
 <td style="text-align: left;">σ (°F)</td>
-<td style="text-align: right;">0.644</td>
-<td style="text-align: right;">0.593</td>
-<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">5.05</td>
+<td style="text-align: right;">4.85</td>
+<td style="text-align: right;">5.27</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">κ = α/R² (per minute)</td>
-<td style="text-align: right;">0.00108</td>
-<td style="text-align: right;">0.000962</td>
-<td style="text-align: right;">0.00119</td>
+<td style="text-align: right;">0.000792</td>
+<td style="text-align: right;">0.000786</td>
+<td style="text-align: right;">0.000798</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">T₀ (°F)</td>
-<td style="text-align: right;">35.5</td>
-<td style="text-align: right;">35.4</td>
-<td style="text-align: right;">35.6</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">36.7</td>
+<td style="text-align: right;">37</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">Tₑ (°F)</td>
-<td style="text-align: right;">114</td>
-<td style="text-align: right;">88.2</td>
-<td style="text-align: right;">153</td>
+<td style="text-align: right;">164</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">165</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Surface temperature estimated</td>
 <td style="text-align: left;">σ (°F)</td>
-<td style="text-align: right;">0.604</td>
-<td style="text-align: right;">0.553</td>
-<td style="text-align: right;">0.662</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">1.35</td>
 </tr>
 </tbody>
 </table>
@@ -821,7 +831,7 @@ u(0, \tau) &amp;= u(1, \tau) = 0 \&gt;.
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<figcaption>The probe temperature up to row 210 of the data, 58 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, <span class="math inline">\(T(0, t)\)</span>, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.</figcaption>
+<figcaption>The probe temperature up to the first reading of 120°F, 219 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, <span class="math inline">\(T(0, t)\)</span>, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.</figcaption>
 <p><img src="index_files/figure-html/ham-fit-plot-1.png" class="img-fluid figure-img" width="576"></p>
 </figure>
 </div>

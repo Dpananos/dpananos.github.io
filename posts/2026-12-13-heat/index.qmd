@@ -12,16 +12,19 @@ cache: false
 
 ```{r}
 #| label: setup
+#| cache: false
 library(dplyr)
 library(readr)
 library(lubridate)
 library(ggplot2)
 library(stanli)
 
-# one style for every ggplot2 figure: minimal theme, centred bold titles, black lines
+# One style for every ggplot2 figure: minimal theme, centred bold titles, legends on top, black lines.
+# This chunk must never be cached (cache: false).  A cached chunk is skipped on later renders, and
+# knitr restores the packages but not the theme, so any chunk that re-ran would fall back to theme_grey().
 theme_set(
   theme_minimal(base_size = 12) +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+    theme(plot.title = element_text(hjust = 0.5, face = "bold"), legend.position = "top")
 )
 update_geom_defaults("line", aes(colour = "black"))
 
@@ -88,10 +91,9 @@ But wait; something is wrong.  Your data show that the ham you're heating does n
 
 As physicists do, assume your ham is a homogeneous sphere.  The heat must diffuse from the exterior to the interior (where I assume your probe was).  Our model above is probably good for the bit of ham which is $dx$ inwards from the exterior, but not a general model of how the ham will heat.
 
-For that, we will need to talk about PDEs, but we will see we can leverage the ham's symmetry to greatly simplify the problem.
+For that, we need a model of how heat gets from the outside of the ham to the inside.  Let's build the simplest one we can.
 
-
-## The Heat Equation on a Homogeneous Sphere
+## A Stack of Shells
 
 We have assumed that the ham is a homogeneous sphere.  I will also assume:
 
@@ -103,7 +105,81 @@ We have assumed that the ham is a homogeneous sphere.  I will also assume:
 
 * For fun, I will assume your probe also has sensors along the probe, not just at the tip.
 
-Let's start with the heat equation as a partial differential equation (PDE).  The heat equation is
+Chop the ham into $M$ concentric shells, each one with the same thickness, and give each shell a single temperature.  The innermost shell is a small ball at the center of the ham, where the tip of your probe is, and the outermost shell is the oven, which is held at $T_e$ forever.  Heat can only move between shells that touch, and when it does it follows Newton's law of cooling again, only now between neighbours instead of between the ham and the oven: heat flows from the hotter shell to the colder one at a rate proportional to the difference in their temperatures.  Two things are new.  The surface between two shells gets bigger the farther it is from the center, and more heat can pass through a bigger surface.  And the same amount of heat changes the temperature of a small shell more than a big one, so the temperature of a shell changes in proportion to the heat it receives divided by its volume.  For the center to heat up, heat has to make its way through every shell in between, one after the other, so the center can't start heating immediately, just like your data.
+
+Let's use the same non-dimensional temperature as before, $y = (T_e - T) / (T_e - T_0)$, so that $y = 1$ is the temperature of the fridge and $y = 0$ is the temperature of the oven.  Let $y_j(t)$ be the value of $y$ in shell $j = 0, 1, \ldots, M - 1$, where shell $j$ is $j$ shell thicknesses from the center, and $y_M = 0$ is the oven.  Measure all lengths in shell thicknesses.  The faces of shell $j$ are then half a shell thickness either side, at $j \pm \tfrac{1}{2}$.  A face at distance $r$ from the center has an area proportional to $r^2$, and shell $j$ has a volume proportional to $V_j = \left[ (j + \tfrac{1}{2})^3 - (j - \tfrac{1}{2})^3 \right] / 3$, with the same constant of proportionality in both (it cancels).  Let $k$ be the rate constant for heat passing between neighbouring shells, which plays the same role as the $k$ in Newton's law of cooling.  Balancing the heat through the two faces of shell $j$ against the change in its temperature gives
+
+$$ \dfrac{d y_j}{d t} = k \, \dfrac{(j + \tfrac{1}{2})^2 \left(y_{j+1} - y_j\right) - (j - \tfrac{1}{2})^2 \left(y_j - y_{j-1}\right)}{V_j} \>, \quad j = 1, \ldots, M - 1 \>, $$
+
+and $d y_0 / d t = 6 k (y_1 - y_0)$ for the center, since it has no inner face.  Each of these is a Newton's law of cooling ODE, and together they are a linear system, $\mathbf{y}' = k A \mathbf{y}$ with $\mathbf{y}(0) = \mathbf{1}$, where $A$ is a tridiagonal matrix that only depends on how many shells there are.
+
+So far $k$ is the rate between two neighbouring shells, but a ham is a ham whether we cut it into 10 shells or 250, and we want it to heat the same way either way.  Thinner shells have to pass heat to each other faster to make that work.  The heat crossing a face is proportional to the area of the face divided by the distance it has to cross, which is one shell thickness, and the temperature change that heat produces is the heat divided by the volume of the shell.  Doing that bookkeeping for a ham that is $M$ shells thick says that $k$ must grow like $M^2$, so write $k = M^2 K$.  Now $K$ is a rate constant for the whole ham, and it plays the same role that $k$ did in Newton's law of cooling.  Using the same non-dimensional time as before, but with the whole-ham rate, $\tau = K t$, the solution is a matrix exponential
+
+$$ \mathbf{y}(\tau) = \exp\left(M^2 A \tau\right) \mathbf{1} \>. $$
+
+The figure below shows the temperature of the center shell, $y_0(\tau)$, for hams made of 10, 50, 100, and 250 shells.
+
+```{r}
+#| label: shell-core
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| fig-cap: 'The temperature fraction at the center of a ham made of 10, 50, 100, and 250 shells, $y_0(\tau)$ with $\tau = Kt$, solved with a matrix exponential. Unlike the ODE from Newton''s law of cooling, the center stays near its initial temperature for a while before it starts to heat, and the curves bunch together as the number of shells grows.'
+# tridiagonal matrix A for M shells, in units of k and shell thicknesses (shell M, the oven, is y = 0)
+shell_matrix <- function(M) {
+  A <- matrix(0, M, M)
+  A[1, 1:2] <- c(-6, 6)  # the center shell is a ball of radius 1/2 with no inner face
+  for (i in 2:M) {
+    j <- i - 1
+    out <- (j + 0.5)^2   # area of the outer face (up to a constant)
+    inn <- (j - 0.5)^2   # area of the inner face
+    vol <- ((j + 0.5)^3 - (j - 0.5)^3) / 3
+    A[i, i - 1] <- inn / vol
+    A[i, i] <- -(out + inn) / vol
+    if (i < M) A[i, i + 1] <- out / vol  # the last shell touches the oven
+  }
+  A
+}
+
+# y_0(tau) = first entry of exp(M^2 A tau) 1, on an evenly spaced grid of tau = K t, where the
+# rate between neighbouring shells is k = M^2 K.  exp(M^2 A dtau) is computed once, then applied repeatedly.
+shell_core <- function(M, tau) {
+  step <- as.matrix(Matrix::expm(M^2 * shell_matrix(M) * (tau[2] - tau[1])))
+  y <- rep(1, M)
+  vapply(seq_along(tau), function(i) {
+    if (i > 1) y <<- step %*% y
+    y[1]
+  }, numeric(1))
+}
+
+shell_tau <- seq(0, 0.4, by = 0.001)
+shell_counts <- c(10, 50, 100, 250)
+shell_curves <- do.call(rbind, lapply(shell_counts, function(M) {
+  data.frame(tau = shell_tau, y = shell_core(M, shell_tau), shells = M)
+}))
+shell_curves$shells <- factor(shell_curves$shells, levels = shell_counts)
+
+# the largest gap between the coarsest (10 shells) and the finest (250 shells) ham
+shell_gap <- max(abs(shell_curves$y[shell_curves$shells == 10] - shell_curves$y[shell_curves$shells == 250]))
+
+ggplot(shell_curves, aes(tau, y, colour = shells)) +
+  geom_line() +
+  scale_colour_viridis_d(end = 0.9) +
+  labs(
+    title = "Temperature at the Center of the Ham",
+    x = expression(tau == K * t),
+    y = expression(y[0](tau)),
+    colour = "Number of shells"
+  )
+```
+
+The curves are nearly on top of each other.  Ten shells is already within `r sprintf("%.2f", shell_gap)` of 250 shells everywhere, and the only place you can tell the curves apart is where they first bend away from the initial temperature.  Still, more shells means thinner shells, which is more accurate, so what we really want is the answer for infinitely many infinitesimally thin shells.  We can't write down an ODE for each of infinitely many shells, but we don't have to.  There is a more general approach that is equivalent to exactly that.
+
+## The Heat Equation on a Homogeneous Sphere
+
+The more general approach is the heat equation, which describes a ham made of infinitely many infinitesimally thin shells, under the same assumptions as before.
+
+The heat equation is a partial differential equation (PDE), and it is
 
 $$ \dfrac{\partial T(\mathbf{x}, t)}{\partial t} = \alpha \nabla^2 T(\mathbf{x}, t) = \alpha \sum_{j} \dfrac{\partial^2 T}{\partial x_j^2} \>.$$
 
@@ -517,19 +593,9 @@ $$ T(0, t) = T_e - (T_e - T_0) \sum_{n=1}^{\infty} 2(-1)^{n+1} \exp\left(-\dfrac
 
 You could in theory know the initial and external temperatures, as well as the radius of the ham, so there is really only a single parameter to estimate, $\alpha$.
 
-## A Stack of Shells
+## How Close Are the Shells?
 
-The solution above is a sum of decaying exponentials, which suggests we might not need a PDE at all.  Instead, chop the ham into $M$ concentric shells (say 200) and give each shell a single temperature.  Heat can only move between shells that touch, from hot to cold, at a rate proportional to the area of the surface between them and the difference in their temperatures.  The temperature of a shell changes in proportion to how much heat it receives divided by its volume (its heat capacity).  The outermost shell is the oven, which is held at $y = 0$ forever, so the shells inside simply relax towards it.
-
-Let $y_k(\tau)$ be the temperature fraction of shell $k = 0, 1, \ldots, M - 1$, centered at $z_k = k h$ with thickness $h = 1/M$ (shell $0$ is a small ball at the center).  The faces of shell $k$ are at $z_{k \pm 1/2} = (k \pm \tfrac{1}{2}) h$, and balancing the heat through the two faces against the change in heat content gives
-
-$$ \dfrac{d y_k}{d \tau} = \dfrac{z_{k+1/2}^2 \left(y_{k+1} - y_k\right) - z_{k-1/2}^2 \left(y_k - y_{k-1}\right)}{h\, V_k} \>, \qquad V_k = \dfrac{z_{k+1/2}^3 - z_{k-1/2}^3}{3} \>, $$
-
-with $y_M = 0$ for the oven, and $d y_0 / d\tau = 6 (y_1 - y_0) / h^2$ for the center since it has no inner face.  This is a linear system of ODEs, $\mathbf{y}' = A \mathbf{y}$ with $\mathbf{y}(0) = \mathbf{1}$, where $A$ is a tridiagonal matrix, so the solution is a matrix exponential
-
-$$ \mathbf{y}(\tau) = \exp\left(A \tau\right) \mathbf{1} \>. $$
-
-The figure below compares the center shell, $y_0(\tau)$, to the series solution.
+The stack of shells from earlier should get closer to the series solution as we add shells, since it is the heat equation discretized in space.  To compare them we need to put time on the same scale.  The shells' time is $\tau = K t$ and the series' time is $\tau = \alpha t / R^2$, so the two match when the whole-ham rate is $K = \alpha / R^2$.  For a single pair of neighbouring shells, a ham of radius $R$ cut into shells of thickness $h = R / M$ then passes heat at $k = M^2 K = \alpha / h^2$, which is the $k \propto M^2$ from before with the constant filled in.  The figure below compares the center shell, $y_0(\tau)$, from 200 shells to the series solution.
 
 ```{r}
 #| label: shell-model
@@ -537,34 +603,6 @@ The figure below compares the center shell, $y_0(\tau)$, to the series solution.
 #| fig-height: 4
 #| fig-align: center
 #| fig-cap: 'The temperature fraction at the center of the ham, $y(0, \tau)$, from the series solution (black) and from a stack of 200 shells solved with a matrix exponential (light blue). The curves nearly coincide, so the black series curve is drawn on top of a wider light blue line.'
-# tridiagonal matrix A for M shells (shell M, the oven, is fixed at y = 0)
-shell_matrix <- function(M) {
-  h <- 1 / M
-  A <- matrix(0, M, M)
-  A[1, 1:2] <- c(-6, 6) / h^2  # center shell has no inner face
-  for (i in 2:M) {
-    k <- i - 1
-    z_out <- (k + 0.5) * h
-    z_in <- (k - 0.5) * h
-    vol <- (z_out^3 - z_in^3) / 3
-    A[i, i - 1] <- z_in^2 / (h * vol)
-    A[i, i] <- -(z_out^2 + z_in^2) / (h * vol)
-    if (i < M) A[i, i + 1] <- z_out^2 / (h * vol)  # the last shell touches the oven
-  }
-  A
-}
-
-# y_0(tau) = first entry of exp(A tau) 1, on an evenly spaced grid of tau.
-# exp(A dtau) is computed once, then applied repeatedly.
-shell_core <- function(M, tau) {
-  step <- as.matrix(Matrix::expm(shell_matrix(M) * (tau[2] - tau[1])))
-  y <- rep(1, M)
-  vapply(seq_along(tau), function(k) {
-    if (k > 1) y <<- step %*% y
-    y[1]
-  }, numeric(1))
-}
-
 tau <- seq(0, 0.4, by = 0.001)
 core <- data.frame(tau, series = y_center(tau), shells = shell_core(200, tau))
 max_err <- max(abs(core$shells - core$series))
@@ -584,11 +622,10 @@ ggplot(curves, aes(tau, y, colour = model, linewidth = model)) +
     x = expression(tau == alpha * t / R^2),
     y = expression(y(0, tau)),
     colour = NULL, linewidth = NULL
-  ) +
-  theme(legend.position = "top")
+  )
 ```
 
-The two agree to within `r sprintf("%.1e", max_err)` (in the absolute temperature fraction) over the whole curve.  The shell model is just the PDE discretized in space, so we expect it to converge to the series as the shells get thinner.  The largest disagreement is around $\tau \approx 0.06$, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.
+The two agree to within `r sprintf("%.1e", max_err)` (in the absolute temperature fraction) over the whole curve.  The largest disagreement is around $\tau \approx 0.06$, where the curve first bends away from the initial temperature, and each time we double the number of shells the error shrinks by a factor of about four.
 
 ```{r}
 #| label: shell-error
@@ -626,7 +663,7 @@ are already very close.
 
 ## Fitting Your Ham
 
-Now to the data you shared.  The model has one physics parameter, $\kappa = \alpha / R^2$ (per minute), plus the initial temperature of the ham, $T_0$, the temperature the surface is held at, $T_e$, and the noise in the probe, $\sigma$.  Your notes say the ham cooked at 325°F until it "hit 210", and then you turned the oven up to 425°F.  The probe never read more than 138°F, so that can't be a temperature, and I take it to mean row 210 of the file, which is 58 minutes into the recording.  
+Now to the data you shared.  The model has one physics parameter, $\kappa = \alpha / R^2$ (per minute), plus the initial temperature of the ham, $T_0$, the temperature the surface is held at, $T_e$, and the noise in the probe, $\sigma$.  Your notes say the ham cooked at 325°F until the probe hit 120°F, and then you turned the oven up to 425°F, so the oven temperature was only constant up to that point.  I only use the readings up to the first time the probe reads 120°F, which is 219 minutes into the recording, and I assume the ham went into the oven when the recording started.
 
 I fit the model in Stan with stanli, twice.  In the first fit, the surface of the ham is held at the oven temperature, $T_e = 325$°F.  In the second, I let the data estimate $T_e$.  You can see parameter estimates for each model below in the table.
 
@@ -643,6 +680,8 @@ cat("```stan\n", paste(readLines(post_file("ham.stan")), collapse = "\n"), "\n``
 #| label: ham-fit
 #| echo: true
 #| output: false
+#| cache: true
+#| cache.extra: !expr tools::md5sum(post_file("ham.stan"))
 # probe readings from https://gist.github.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e
 url <- "https://gist.githubusercontent.com/tjmahr/48f05ae2fe97c62eeba4a7c0cba1c17e/raw/708ec1e454ae648139aefa97b279924a1e30071b/temps.csv"
 temps <- read_csv(url, col_names = c("stamp", "temp"), skip = 1, na = "--", show_col_types = FALSE) |>
@@ -651,25 +690,27 @@ temps <- read_csv(url, col_names = c("stamp", "temp"), skip = 1, na = "--", show
     minutes = as.numeric(difftime(time, min(time[!is.na(temp)]), units = "mins"))
   )
 
-# The notes say the ham cooked at 325 F "until it hit 210", after which the oven went up to 425 F.
-# We take that to mean row 210 of the file, so only the readings up to then have a constant oven.
-oven_change <- temps$minutes[210]
-heating <- filter(temps, !is.na(temp), minutes <= oven_change)
+# The notes say the ham cooked at 325 F until the probe hit 120 F, after which the oven went up to
+# 425 F, so we keep the rows up to the first reading of 120 F, while the oven was at a constant 325 F.
+first_120 <- which(temps$temp >= 120)[1]
+oven_change <- temps$minutes[first_120]
+heating <- filter(temps[seq_len(first_120), ], !is.na(temp))
 grid <- seq(0, ceiling(oven_change), by = 1)  # times at which to draw the fitted curve
 
-fit_model <- function(Te_sd) {
+fit_model <- function(Te_known) {
   stan_data <- list(
     N = nrow(heating), time = heating$minutes, temp = heating$temp,
     T0_mean = 35, T0_sd = 2,           # the probe read 35-36 F before anything happened
-    Te_mean = 325, Te_sd = Te_sd,      # the oven was set to 325 F
+    Te_known = Te_known,               # 1: the surface is held at exactly Te_mean, 0: estimate it
+    Te_mean = 325, Te_sd = 100,        # the oven was set to 325 F
     N_grid = length(grid), time_grid = grid
   )
   m <- stanli_model(file = post_file("ham.stan"), data = stan_data)
   sample_model(m, chains = 4, parallel_chains = 4, warmup = 1000, samples = 1000, seed = 1, delta = 0.95, refresh = 0)
 }
 
-fit_oven <- fit_model(Te_sd = 0.01)  # surface held at the oven temperature
-fit_free <- fit_model(Te_sd = 100)   # surface temperature estimated from the data
+fit_oven <- fit_model(Te_known = 1L)  # surface held at the oven temperature
+fit_free <- fit_model(Te_known = 0L)  # surface temperature estimated from the data
 
 # make sure both fits sampled cleanly: no divergences, R-hat, or ESS problems
 sampled_cleanly <- vapply(list(fit_oven, fit_free), function(fit) {
@@ -713,7 +754,7 @@ sm |>
 #| fig-width: 6
 #| fig-height: 7
 #| fig-align: center
-#| fig-cap: 'The probe temperature up to row 210 of the data, 58 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, $T(0, t)$, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.'
+#| fig-cap: 'The probe temperature up to the first reading of 120°F, 219 minutes into the recording (grey points), with the posterior mean (black line) of the fitted temperature at the center of the ham, $T(0, t)$, and the 90% posterior predictive interval for a new probe reading (light blue band). Top: the surface of the ham is held at the oven temperature, 325°F. Bottom: the temperature of the surface is estimated.'
 # posterior mean of the fitted curve, and the 90% posterior predictive interval for a new reading
 curve_summary <- function(fit, label) {
   draws <- posterior::as_draws_matrix(stanli::as_draws_array(fit))
