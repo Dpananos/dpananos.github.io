@@ -150,17 +150,11 @@ window.Quarto = {
 <link rel="stylesheet" href="../../styles.css">
 <meta property="og:title" content="What Is Confounding? – Demetri Pananos Ph.D">
 <meta property="og:description" content="">
-<meta property="og:image" content="https://dpananos.github.io/posts/2024-06-23-confound/index_files/figure-html/unnamed-chunk-1-1.png">
 <meta property="og:site_name" content="Demetri Pananos Ph.D">
-<meta property="og:image:height" content="960">
-<meta property="og:image:width" content="1344">
 <meta name="twitter:title" content="What Is Confounding? – Demetri Pananos Ph.D">
 <meta name="twitter:description" content="">
-<meta name="twitter:image" content="https://dpananos.github.io/posts/2024-06-23-confound/index_files/figure-html/unnamed-chunk-1-1.png">
 <meta name="twitter:creator" content="@PhDemetri">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image-height" content="960">
-<meta name="twitter:image-width" content="1344">
 </head>
 
 <body class="nav-fixed quarto-light">
@@ -269,12 +263,58 @@ window.Quarto = {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Thinking back to my <em>Introduction to Epidemiology</em> class, confounding was one of the topics of central interest. However, it took the remainder of my PhD (and then some) to really get <em>what confounding was</em>. Confounding was introduced as exposure and outcome having common cause. You’ve probably seen the idea motivated with the following DAG:</p>
-<div class="cell">
+<p>Thinking back to my <em>Introduction to Epidemiology</em> class, confounding was one of the topics of central interest. However, it took the remainder of my PhD (and then some) to really get <em>what confounding was</em>. Confounding was introduced as exposure and outcome having common cause. You’ve probably seen the idea motivated with the DAG in <a href="#fig-confounding" class="quarto-xref">Figure&nbsp;1</a>:</p>
+<div class="cell" data-fig-width="5" data-fig-height="2.5" data-layout-align="default">
 <div class="cell-output-display">
+<div id="fig-confounding" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-confounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: S is a common cause of exposure D and outcome Y, confounding the effect of D on Y.
+</figcaption>
+<div aria-describedby="fig-confounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
-<figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<svg width="480" height="240" viewbox="0.00 0.00 233.03 138.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 134)">
+<!-- S -->
+<g id="node1" class="node">
+<title>S</title>
+<path fill="#f4f4f4" stroke="#555555" d="M140.36,-130C140.36,-130 108.34,-130 108.34,-130 102.34,-130 96.34,-124 96.34,-118 96.34,-118 96.34,-106 96.34,-106 96.34,-100 102.34,-94 108.34,-94 108.34,-94 140.36,-94 140.36,-94 146.36,-94 152.36,-100 152.36,-106 152.36,-106 152.36,-118 152.36,-118 152.36,-124 146.36,-130 140.36,-130"></path>
+<text text-anchor="middle" x="124.35" y="-108.4" font-family="Helvetica,sans-Serif" font-size="12.00">Sex (S)</text>
+</g>
+<!-- D -->
+<g id="node2" class="node">
+<title>D</title>
+<path fill="#f4f4f4" stroke="#555555" d="M102.55,-36C102.55,-36 12.15,-36 12.15,-36 6.15,-36 0.15,-30 0.15,-24 0.15,-24 0.15,-12 0.15,-12 0.15,-6 6.15,0 12.15,0 12.15,0 102.55,0 102.55,0 108.55,0 114.55,-6 114.55,-12 114.55,-12 114.55,-24 114.55,-24 114.55,-30 108.55,-36 102.55,-36"></path>
+<text text-anchor="middle" x="57.35" y="-14.4" font-family="Helvetica,sans-Serif" font-size="12.00">Drug exposure (D)</text>
+</g>
+<!-- S&#45;&gt;D -->
+<g id="edge1" class="edge">
+<title>S-&gt;D</title>
+<path fill="none" stroke="#555555" d="M111.75,-93.7C101.64,-79.82 87.31,-60.14 75.89,-44.46"></path>
+<polygon fill="#555555" stroke="#555555" points="78.61,-42.25 69.9,-36.23 72.95,-46.37 78.61,-42.25"></polygon>
+</g>
+<!-- Y -->
+<g id="node3" class="node">
+<title>Y</title>
+<path fill="#f4f4f4" stroke="#555555" d="M213.2,-36C213.2,-36 169.5,-36 169.5,-36 163.5,-36 157.5,-30 157.5,-24 157.5,-24 157.5,-12 157.5,-12 157.5,-6 163.5,0 169.5,0 169.5,0 213.2,0 213.2,0 219.2,0 225.2,-6 225.2,-12 225.2,-12 225.2,-24 225.2,-24 225.2,-30 219.2,-36 213.2,-36"></path>
+<text text-anchor="middle" x="191.35" y="-14.4" font-family="Helvetica,sans-Serif" font-size="12.00">Death (Y)</text>
+</g>
+<!-- S&#45;&gt;Y -->
+<g id="edge2" class="edge">
+<title>S-&gt;Y</title>
+<path fill="none" stroke="#555555" d="M136.95,-93.7C147.06,-79.82 161.39,-60.14 172.81,-44.46"></path>
+<polygon fill="#555555" stroke="#555555" points="175.75,-46.37 178.8,-36.23 170.09,-42.25 175.75,-46.37"></polygon>
+</g>
+<!-- D&#45;&gt;Y -->
+<g id="edge3" class="edge">
+<title>D-&gt;Y</title>
+<path fill="none" stroke="#555555" d="M114.67,-18C125.6,-18 136.53,-18 147.46,-18"></path>
+<polygon fill="#555555" stroke="#555555" points="147.5,-21.5 157.5,-18 147.5,-14.5 147.5,-21.5"></polygon>
+</g>
+</g>
+</svg>
+</div>
+</div>
 </figure>
 </div>
 </div>
@@ -334,11 +374,12 @@ window.Quarto = {
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
- Term Contrast Estimate Std. Error     z Pr(&gt;|z|)   S  2.5 %  97.5 %
-    d    1 - 0  -0.0991    0.00119 -83.6   &lt;0.001 Inf -0.101 -0.0968
+ Estimate Std. Error     z Pr(&gt;|z|)   S  2.5 %  97.5 %
+  -0.0991    0.00119 -83.6   &lt;0.001 Inf -0.101 -0.0968
 
-Columns: term, contrast, estimate, std.error, statistic, p.value, s.value, conf.low, conf.high 
-Type:  response </code></pre>
+Term: d
+Type: response
+Comparison: 1 - 0</code></pre>
 </div>
 </div>
 <p>Regardless of approach, the estimate is very close to the actual effect of the drug; a reduction in risk of death of 10 percentage points. Why exactly this procedure works relies on the consistency and ignorability assumptions, and the law of total expectation.</p>
@@ -359,11 +400,12 @@ Type:  response </code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
- Term Contrast Estimate Std. Error    z Pr(&gt;|z|)   S  2.5 % 97.5 %
-    d    1 - 0   0.0599    0.00115 51.8   &lt;0.001 Inf 0.0576 0.0621
+ Estimate Std. Error    z Pr(&gt;|z|)   S  2.5 % 97.5 %
+   0.0599    0.00115 51.8   &lt;0.001 Inf 0.0576 0.0621
 
-Columns: term, contrast, estimate, std.error, statistic, p.value, s.value, conf.low, conf.high 
-Type:  response </code></pre>
+Term: d
+Type: response
+Comparison: 1 - 0</code></pre>
 </div>
 </div>
 <p>Interesting, the wrong answer is <em>really wrong</em>. Without adjusting for sex, we would conclude that the drug increases risk of death by 6%. Of course, this is a result of the fact that men are more likely to take the drug and more likely to die.</p>

@@ -12,27 +12,37 @@ draft: false
 
 ## Introduction
 
-Thinking back to my _Introduction to Epidemiology_ class, confounding was one of the topics of central interest.  However, it took the remainder of my PhD (and then some) to really get _what confounding was_.  Confounding was introduced as exposure and outcome having common cause.  You've probably seen the idea motivated with the following DAG:
+Thinking back to my _Introduction to Epidemiology_ class, confounding was one of the topics of central interest.  However, it took the remainder of my PhD (and then some) to really get _what confounding was_.  Confounding was introduced as exposure and outcome having common cause.  You've probably seen the idea motivated with the DAG in @fig-confounding:
 
 ```{r}
 #| echo: false
 #| code-fold: false
-library(dagitty)
-library(ggdag)
 library(tidyverse)
+```
 
+```{dot}
+//| label: fig-confounding
+//| echo: false
+//| fig-width: 5
+//| fig-height: 2.5
+//| fig-cap: "S is a common cause of exposure D and outcome Y, confounding the effect of D on Y."
+//| fig-alt: "A triangular DAG with S at the top, D at the lower left, and Y at the lower right. Arrows point from S to D, S to Y, and D to Y."
 
-dag <- dagify(
-  Y ~ D + S,
-  D ~ S,
-  exposure = "D",
-  outcome = "Y",
-  coords = list(x = c(D = 0, S = 1, Y = 2),
-                y = c(D = 0, S = 1, Y = 0))
-)
+digraph {
+  graph [bgcolor = "transparent", nodesep = 0.6, ranksep = 0.8];
+  node [shape = box, style = "rounded,filled", fillcolor = "#f4f4f4",
+        color = "#555555", fontname = "Helvetica", fontsize = 12];
+  edge [color = "#555555"];
 
-ggdag(dag) + 
-  theme_void()
+  S [label = "Sex (S)"];
+  D [label = "Drug exposure (D)"];
+  Y [label = "Death (Y)"];
+
+  { rank = same; D; Y; }
+  S -> D;
+  S -> Y;
+  D -> Y [constraint = false];
+}
 ```
 
 
