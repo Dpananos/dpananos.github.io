@@ -4,7 +4,7 @@ date: 2026-08-18
 code-fold: false
 echo: false
 fig-cap-location: top
-categories: []
+categories: [AB Testing, Statistics, R]
 number-sections: false
 draft: false
 cache: false
